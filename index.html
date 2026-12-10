@@ -63,14 +63,14 @@ button,select,input{font:inherit;color:inherit}
  <div class="bar">
   <label><span data-i="band">バンド</span><select id="band"></select></label>
   <label><span data-i="pol">アンテナ</span><select id="pol"><option value="H" data-i="polH">水平ダイポール</option><option value="V" data-i="polV">垂直 1/4λ</option></select></label>
-  <label><span data-i="tgt">方向</span><select id="tgt"><option value="EU">EU</option><option value="NA">NA</option><option value="JA">JA</option><option value="VK">VK/ZL</option><option value="EUL">EU LP</option><option value="NAL">NA LP</option><option value="ALL4" data-i="all4">4地域平均</option><option value="ALL" data-i="all">全方向 360°</option></select></label>
+  <label><span data-i="tgt">方向</span><select id="tgt"><option value="EU">EU</option><option value="EUL">EU LP</option><option value="NA">NA</option><option value="NAL">NA LP</option><option value="JA">JA</option><option value="VK">VK/ZL</option><option value="ALL4" data-i="all4">4地域平均</option><option value="ALL" data-i="all">全方向 360°</option></select></label>
   <label><span data-i="hdip">ダイポール高 m</span><input id="hant" type="number" min="2" max="40" step="1" value="10"></label>
   <label><span data-i="hbase">垂直 基部高 m</span><input id="base" type="number" min="0" max="10" step="0.5" value="1"></label>
   <label><span data-i="pwr">出力 W</span><input id="pwr" type="number" min="1" max="1500" step="1" value="50"></label>
   <label><span data-i="mode">モード</span><select id="mode"><option value="CW">CW</option><option value="SSB">SSB</option><option value="FT8">FT8</option><option value="RTTY">RTTY</option></select></label>
   <label><span data-i="res">解析解像度</span><select id="stride"><option value="2">40 m</option><option value="3">60 m</option><option value="5">100 m</option></select></label>
   <label><span data-i="opac">濃さ</span><input id="opac" type="range" min="0" max="100" value="80" style="width:90px;min-height:34px"></label>
-  <label><span data-i="bg">背景</span><select id="bgl"><option value="photo" data-i="bgP">航空写真</option><option value="std" data-i="bgM">標準地図</option><option value="hill" data-i="bgH">陰影図</option></select></label>
+  <label><span data-i="bg">背景</span><select id="bgl"><option value="std" data-i="bgM">標準地図</option><option value="photo" data-i="bgP">航空写真</option><option value="hill" data-i="bgH">陰影図</option></select></label>
   <label class="chk"><input id="auto" type="checkbox" checked><span data-i="auto">自動スケール</span></label>
  </div>
  <div class="mapbox" id="mapbox">
@@ -318,8 +318,9 @@ function dest(la,lo,brg,dk){const d=dk/6371,p1=la*D2R,b=brg*D2R;const p2=Math.as
 
 /* ---------- state ---------- */
 let G=null,demSrc='',view={cx:0,cy:0,s:1},base=null,heat=null,heatVals=null,heatScale=[-3,6],sel=null,cellsByStride={};
-const S={band:5,pol:'H',tgt:'EU',hant:10,base:1,pwr:50,mode:'CW',stride:2,opac:70,auto:true,bg:'photo'};
+const S={band:5,pol:'H',tgt:'EU',hant:10,base:1,pwr:50,mode:'CW',stride:2,opac:70,auto:true,bg:'std'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cdx-set')||'{}'));}catch(e){}
+if(!S.bgSet)S.bg='std';
 $('band').innerHTML=BANDS.map((b,i)=>`<option value="${i}">${b[0]} (${b[1]} MHz)</option>`).join('');
 for(const k of ['band','pol','tgt','hant','base','pwr','mode','stride','opac'])$(k).value=S[k];$('bgl').value=S.bg;$('auto').checked=S.auto;
 const today=new Date();$('date').value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
@@ -457,7 +458,7 @@ function onCtl(heatToo){S.band=+$('band').value;S.pol=$('pol').value;S.tgt=$('tg
  if(heatToo){clearTimeout(rt);rt=setTimeout(runHeat,250);}showPoint();}
 for(const k of ['band','pol','tgt','hant','base','stride'])$(k).addEventListener('change',()=>onCtl(true));
 for(const k of ['pwr','mode','date','rxenv','flat','jst'])$(k).addEventListener('change',()=>onCtl(false));
-$('bgl').addEventListener('change',()=>{S.bg=$('bgl').value;saveS();draw();});
+$('bgl').addEventListener('change',()=>{S.bg=$('bgl').value;S.bgSet=true;saveS();draw();});
 $('opac').addEventListener('input',()=>{S.opac=+$('opac').value;saveS();draw();});
 $('auto').addEventListener('change',()=>{S.auto=$('auto').checked;saveS();paintHeat();});
 function renderPoiSel(){const nm=p=>LG==='ja'?`${p[0]}（${p[1]}）`:`${p[1]} · ${p[0]}`;const grp=[['pk','grpPk'],['vw','grpVw'],['cs','grpCs'],['cp','grpCp']];
@@ -563,15 +564,22 @@ function drawHz(st){const [x,W,H]=cvSetup('cvHz');const cx=W/2,cy=H/2,R=Math.min
  x.fillStyle='#14202b';x.font='600 11px sans-serif';x.fillText('N',cx-4,cy-R-3);x.fillText('E',cx+R+3,cy+4);x.fillText('S',cx-4,cy+R+12);x.fillText('W',cx-R-12,cy+4);}
 function drawProf(st){const [x,W,H]=cvSetup('cvProf');const k=curTgtKey(),o=TG[k],h=S.pol==='H'?S.hant:S.base,A=st.h0+h;
  getProf(G,sel.x,sel.y,o.az,HhB,SsB);$('geoTgt').textContent=`${TGN[k]} ${Math.round(o.az)}° · ${S.pol==='H'?t('polH'):t('polV')}`;
- const xmax=10000;let ymax=Math.max(A+20,50),ymin=-30;for(let i=0;i<NS&&STEPS[i]<=xmax;i++)ymax=Math.max(ymax,HhB[i]+20);
+ const xmax=10000;let ymax=Math.max(A+20,50),ymin=-30;for(let i=0;i<NS&&STEPS[i]<=xmax;i++)ymax=Math.max(ymax,HhB[i]+20);ymax=Math.max(ymax,A+(A-ymin)*0.7+80);
  const pl=34,pr=6,pt=6,pb=18,X=d=>pl+d/xmax*(W-pl-pr),Y=v=>pt+(ymax-v)/(ymax-ymin)*(H-pt-pb);
  x.fillStyle='#eef5f9';x.fillRect(pl,pt,W-pl-pr,H-pt-pb);
  x.beginPath();x.moveTo(X(0),Y(ymin));x.lineTo(X(0),Y(st.h0));for(let i=0;i<NS&&STEPS[i]<=xmax;i++)x.lineTo(X(STEPS[i]),Y(Math.max(ymin,HhB[i])));x.lineTo(X(xmax),Y(ymin));x.closePath();x.fillStyle='#b8a888';x.fill();
  x.strokeStyle='#0369a1';x.lineWidth=3;for(let i=0;i<NS&&STEPS[i]<=xmax;i++)if(SsB[i]){x.beginPath();x.moveTo(X(i?STEPS[i-1]:0),Y(HhB[i]));x.lineTo(X(STEPS[i]),Y(HhB[i]));x.stroke();}
- x.strokeStyle=o.c;x.lineWidth=1;x.setLineDash([4,3]);for(const a of o.band){x.beginPath();x.moveTo(X(0),Y(A));x.lineTo(X(xmax),Y(A+xmax*Math.tan(a*D2R)));x.stroke();}x.setLineDash([]);
+ x.strokeStyle=o.c;x.lineWidth=1;x.setLineDash([4,3]);const labs=[];
+ for(const a of o.band){const tn=Math.tan(a*D2R);let xe=xmax,ye=A+xmax*tn;if(ye>ymax){xe=(ymax-A)/tn;ye=ymax;}
+  x.beginPath();x.moveTo(X(0),Y(A));x.lineTo(X(xe),Y(ye));x.stroke();labs.push([X(xe),Y(ye),a]);}
+ x.setLineDash([]);x.font='600 11px sans-serif';x.lineJoin='round';
+ const top=labs.filter(l=>l[1]<=pt+1).sort((p,q)=>p[0]-q[0]),side=labs.filter(l=>l[1]>pt+1).sort((p,q)=>p[1]-q[1]);
+ const put=(tt,tx,ty)=>{x.strokeStyle='#ffffffee';x.lineWidth=3;x.strokeText(tt,tx,ty);x.fillStyle=o.c;x.fillText(tt,tx,ty);};
+ let lx=-99;for(const [px,,a] of top){const tt=a.toFixed(1)+'°',w=x.measureText(tt).width;let tx=Math.max(px+4,lx+6);tx=Math.min(tx,W-pr-w-2);lx=tx+w;put(tt,tx,pt+12);}
+ let ly=pt+12;for(const [,py,a] of side){const tt=a.toFixed(1)+'°',w=x.measureText(tt).width;let ty=Math.max(py-4,ly+12);ly=ty;put(tt,W-pr-w-2,ty);}
  x.fillStyle='#b4123c';x.beginPath();x.arc(X(0),Y(A),4,0,7);x.fill();
  x.fillStyle='#5b6873';x.font='10px sans-serif';for(const d of [0,2000,4000,6000,8000,10000])x.fillText(d/1000+' km',X(d)-(d?12:0),H-4);
- for(const v of [0,Math.round(ymax/100)*100||100])if(v<ymax){x.fillText(v+' m',2,Y(v)+3);}}
+ x.fillText('0 m',2,Y(0)+3);x.fillStyle='#b4123c';x.font='600 10px sans-serif';x.fillText(Math.round(A)+' m',X(0)+7,Y(A)+12);}
 function drawPat(st){const [x,W,H]=cvSetup('cvPat');const k=curTgtKey(),o=TG[k],f=curF();const pl=26,pr=6,pt=8,pb=18,X=a=>pl+a/40*(W-pl-pr);
  const s=[],r=[];for(let a=0.5;a<=40;a+=0.5){s.push(gainAt(st,S.pol,f,o.az,a,false));r.push(gainAt(st,S.pol,f,o.az,a,true));}
  const gmax=Math.ceil(Math.max(...s,...r)/3)*3+1,gmin=gmax-27,Y=g=>pt+(gmax-Math.max(gmin,g))/(gmax-gmin)*(H-pt-pb);
