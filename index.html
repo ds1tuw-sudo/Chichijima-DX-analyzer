@@ -102,7 +102,7 @@ th,td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;white
 th:first-child,td:first-child{text-align:left}
 th{font-weight:600;color:var(--mut);font-size:11px}
 .pos{color:#b4123c;font-weight:700}
-@media(max-width:600px){th,td{padding:4px 3px;font-size:12px}}.neg{color:#64748b}
+@media(max-width:600px){th,td{padding:4px 2px;font-size:11.5px}th{font-size:10px}.hm{display:none}}.neg{color:#64748b}
 .sw3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .cv{position:relative;width:100%}
 .cv canvas{width:100%;height:100%;display:block}
@@ -143,7 +143,7 @@ th{font-weight:600;color:var(--mut);font-size:11px}
 
  <div class="card">
   <h2><span data-i="tblTitle">方向別 地形利得</span><small id="tblBand"></small></h2>
-  <div class="scroll" style="overflow-x:auto"><table><thead><tr><th data-i="thT">方向</th><th data-i="thAz">方位</th><th data-i="thD">距離</th><th data-i="thAng">必要仰角</th><th data-i="thHz">水平線</th><th>H dB</th><th>V dB</th></tr></thead><tbody id="tbl"></tbody></table></div>
+  <div class="scroll" style="overflow-x:auto"><table><thead><tr><th data-i="thT">方向</th><th data-i="thAz">方位</th><th class="hm" data-i="thD">距離</th><th data-i="thAng">必要仰角</th><th data-i="thHz">水平線</th><th>H dBi</th><th>H Δ</th><th>V dBi</th><th>V Δ</th></tr></thead><tbody id="tbl"></tbody></table></div>
   <div class="cap" data-i="tblCap">dB = 同じアンテナを平坦な平均大地に置いた場合との差（必要仰角帯・方向扇形の平均）</div>
  </div>
 
@@ -243,7 +243,7 @@ const $=id=>document.getElementById(id);
 const T={
 ja:{title:'父島 DX サイト解析',band:'バンド',pol:'アンテナ',polH:'水平ダイポール',polV:'垂直 1/4λ',tgt:'方向',all4:'4地域平均',all:'全方向 360°',hdip:'ダイポール高 m',hbase:'垂直 基部高 m',pwr:'出力 W',mode:'モード',res:'解析解像度',opac:'濃さ',auto:'自動スケール',
 swTitle:'宇宙天気',swFetch:'NOAA から更新',use90:'90日平均 SFI を使用',date:'日付',rxenv:'受信側ノイズ',nq:'静かな田園',nr:'田園',ns:'住宅地',ptTitle:'選択地点',clickHint:'地図をクリック',tblTitle:'方向別 地形利得',thT:'方向',thAz:'方位',thD:'距離',thAng:'必要仰角',thHz:'水平線',
-tblCap:'dB = 同じアンテナを平坦な平均大地に置いた場合との差（必要仰角帯・方向扇形の平均）',geoTitle:'地形と放射',capHz:'スカイライン（外周 0°、中心 20°）',capPat:'仰角パターン：実線=この地点 / 破線=平地',capProf:'目標方位の断面 0–10 km（地球曲率補正済、青=海）と必要仰角の射線',
+tblCap:'dBi = この地点に置いたアンテナの絶対利得（大地反射・遮蔽を含む）。Δ = 同じアンテナを平坦な平均大地に置いた場合との差。いずれも必要仰角帯・方向扇形の平均。平地での値は dBi − Δ。陸地の反射は凹凸を見込んで弱めているため、平地の値は NEC/EZNEC より 1–2 dB 低めに出ます。',geoTitle:'地形と放射',capHz:'スカイライン（外周 0°、中心 20°）',capPat:'仰角パターン：実線=この地点 / 破線=平地',capProf:'目標方位の断面 0–10 km（地球曲率補正済、青=海）と必要仰角の射線',
 whTitle:'伝搬ホイール（地形込み）',flat:'平地アンテナで比較',jstLbl:'時刻を JST 表示',whCap:'内側 160 m → 外側 6 m、上が 00 時。太線＝現在時刻、黒枠＝選択バンド。',dataTitle:'データ',exp:'DEM を書き出し',imp:'DEM を読み込み',redl:'DEM を再取得',aboutT:'モデルと限界',
 legend:'地形利得（平地比）',sel:'選択地点',elev:'標高',dsea:'海まで',grid:'グリッド',land:'陸',seaW:'海上',nowOpen:'今：',none:'なし',best:'最良',
 ldFetch:'国土地理院 DEM を取得中…',ldCache:'保存済み DEM を読み込み中…',ldFail:'DEM を取得できませんでした。オンラインで開くか、書き出した DEM ファイルを読み込んでください。',ldRetry:'再試行',ldBuild:'地形グリッドを作成中…',
@@ -252,7 +252,7 @@ bg:'背景',bgP:'航空写真',bgM:'標準地図',bgH:'陰影図',myName:'名前
 tipBand:'バンド',tipRel:'信頼度',tipSnr:'S/N',tipMuf:'MUF',tipAng:'仰角',tipHop:'ホップ',tipG:'送信利得',tipK:'K の影響'},
 en:{title:'Chichijima DX Site Analyzer',band:'Band',pol:'Antenna',polH:'Horizontal dipole',polV:'Vertical 1/4λ',tgt:'Target',all4:'Avg of 4 regions',all:'All directions 360°',hdip:'Dipole height m',hbase:'Vertical base m',pwr:'Power W',mode:'Mode',res:'Analysis grid',opac:'Intensity',auto:'Auto scale',
 swTitle:'Space weather',swFetch:'Update from NOAA',use90:'Use 90-day mean SFI',date:'Date',rxenv:'RX noise',nq:'Quiet rural',nr:'Rural',ns:'Residential',ptTitle:'Selected point',clickHint:'click the map',tblTitle:'Terrain gain by target',thT:'Target',thAz:'Bearing',thD:'Dist',thAng:'Takeoff',thHz:'Horizon',
-tblCap:'dB = difference from the same antenna over flat average ground (mean over takeoff band and target sector)',geoTitle:'Terrain & radiation',capHz:'Skyline (edge 0°, centre 20°)',capPat:'Elevation pattern: solid = this site / dashed = flat',capProf:'Profile toward target 0–10 km (earth-curvature corrected, blue = sea) with takeoff rays',
+tblCap:'dBi = absolute gain of the antenna at this site (ground reflection and blocking included). Δ = difference from the same antenna over flat average ground. Both are means over the takeoff band and target sector. The flat-ground value is dBi − Δ. Land reflection is damped for roughness, so flat-ground values come out 1–2 dB below NEC/EZNEC.',geoTitle:'Terrain & radiation',capHz:'Skyline (edge 0°, centre 20°)',capPat:'Elevation pattern: solid = this site / dashed = flat',capProf:'Profile toward target 0–10 km (earth-curvature corrected, blue = sea) with takeoff rays',
 whTitle:'Propagation wheels (with terrain)',flat:'Compare with flat-ground antenna',jstLbl:'Show times in JST',whCap:'Inner 160 m → outer 6 m, 00h at top. Thick line = now, black outline = selected band.',dataTitle:'Data',exp:'Export DEM',imp:'Import DEM',redl:'Re-download DEM',aboutT:'Model & limits',
 legend:'Terrain gain vs flat',sel:'Selected point',elev:'Elevation',dsea:'To sea',grid:'Grid',land:'land',seaW:'on water',nowOpen:'Now: ',none:'none',best:'best',
 ldFetch:'Downloading GSI elevation tiles…',ldCache:'Loading saved DEM…',ldFail:'Could not download the DEM. Open the page online, or import an exported DEM file.',ldRetry:'Retry',ldBuild:'Building terrain grid…',
@@ -545,9 +545,11 @@ function showPoint(){if(!G||!sel)return;const st=siteObj(),f=curF();$('myDel').h
  $('tblBand').textContent=`${BANDS[S.band][0]} · ${f} MHz`;
  const rows=[];const Ah=st.h0+S.hant;
  for(const k of KEYS){const o=TG[k];let hzmax=-90;for(let a=o.lo;a<=o.hi+0.01;a+=5){getProf(G,sel.x,sel.y,a,HhB,SsB);hzmax=Math.max(hzmax,horizonDeg(HhB,Ah));}
+  const absJ=pol=>{const j=makeJob(k,pol,f);j.groups.forEach(g=>g.ref=g.ref.map(()=>0));return j;};
   const aH=cellAdv(G,sel.x,sel.y,makeJob(k,'H',f),HhB,SsB),aV=cellAdv(G,sel.x,sel.y,makeJob(k,'V',f),HhB,SsB);
+  const gH=cellAdv(G,sel.x,sel.y,absJ('H'),HhB,SsB),gV=cellAdv(G,sel.x,sel.y,absJ('V'),HhB,SsB);
   const cl=v=>v>0.5?'pos':v<-0.5?'neg':'';
-  rows.push(`<tr><td style="color:${o.c};font-weight:700">${TGN[k]}</td><td>${Math.round(o.lo+360)%360}–${Math.round(o.hi+360)%360}°</td><td>${Math.round(o.dist).toLocaleString()} km</td><td>${o.band[0].toFixed(0)}–${o.band[1].toFixed(0)}°</td><td>${hzmax.toFixed(1)}°</td><td class="${cl(aH)}">${aH>0?'+':''}${aH.toFixed(1)}</td><td class="${cl(aV)}">${aV>0?'+':''}${aV.toFixed(1)}</td></tr>`);}
+  rows.push(`<tr><td style="color:${o.c};font-weight:700">${TGN[k]}</td><td>${Math.round(o.lo+360)%360}–${Math.round(o.hi+360)%360}°</td><td class="hm">${Math.round(o.dist).toLocaleString()} km</td><td>${o.band[0].toFixed(0)}–${o.band[1].toFixed(0)}°</td><td>${hzmax.toFixed(1)}°</td><td><b>${gH.toFixed(1)}</b></td><td class="${cl(aH)}">${aH>0?'+':''}${aH.toFixed(1)}</td><td style="border-left:1px solid var(--line)"><b>${gV.toFixed(1)}</b></td><td class="${cl(aV)}">${aV>0?'+':''}${aV.toFixed(1)}</td></tr>`);}
  $('tbl').innerHTML=rows.join('');
  drawHz(st);drawProf(st);drawPat(st);drawWheels(st);}
 function cvSetup(id){const c=$(id),r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.max(10,r.width*d);c.height=Math.max(10,r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,r.width,r.height);return [x,r.width,r.height];}
