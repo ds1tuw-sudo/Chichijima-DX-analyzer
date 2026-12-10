@@ -5,7 +5,7 @@ A free, open-source tool for amateur radio operators planning to operate from Ch
 - Tap anywhere on the island to get the skyline, the takeoff-angle profile, the antenna's elevation pattern and the terrain gain toward EU, NA, JA, VK/ZL, plus EU and NA long path
 - Heatmap of terrain advantage for a horizontal dipole or a 1/4λ vertical, including the saltwater effect for verticals and slope/cliff effects for horizontal antennas
 - Propagation wheels for each target, 24 hours by band (160 m to 6 m), using SFI, K and A (live from NOAA SWPC when the page can reach it, otherwise entered by hand)
-- Japanese and English interface; works on phones; one small HTML file (about 70 KB) with no install
+- Japanese, English and Korean interface; works on phones; one small HTML file (about 70 KB) with no install
 
 **The code is completely free.** You may use, copy, modify, share and sell it, for any purpose, without asking. The only condition is the short MIT notice (see [LICENSE](LICENSE)). **No map data is built into the file.** Maps, aerial photos and elevation data are loaded live from the servers of the Geospatial Information Authority of Japan (GSI) each time the page opens, so the file can be shared freely. GSI's credit requirement is explained below.
 
@@ -13,7 +13,7 @@ A free, open-source tool for amateur radio operators planning to operate from Ch
 
 ## How to use
 
-1. Open `https://ds1tuw-sudo.github.io/Chichijima-DX-analyzer/' in a current browser (Chrome, Edge, Safari, Firefox). No installation and no account are needed. An internet connection is required, because maps and elevation data come from GSI's servers.
+1. Open `Chichijima DX analyzer.html` in a current browser (Chrome, Edge, Safari, Firefox). No installation and no account are needed. An internet connection is required, because maps and elevation data come from GSI's servers.
 2. Pick band, antenna, target, power and mode at the top. The default is 50 W CW.
 3. Tap the map or choose a point from the list. Save your own candidate sites with "Save this point" (stored only in your browser).
 
