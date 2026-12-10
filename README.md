@@ -13,7 +13,7 @@ A free, open-source tool for amateur radio operators planning to operate from Ch
 
 ## How to use
 
-1. Open `Chichijima DX analyzer.html` in a current browser (Chrome, Edge, Safari, Firefox). No installation, no server, no account.
+1. Open `index.html` in a current browser (Chrome, Edge, Safari, Firefox). No installation, no server, no account.
 2. Pick band, antenna, target, power and mode at the top. The default is 50 W CW.
 3. Tap the map or choose a point from the list. Save your own candidate sites with "Save this point" (stored only in your browser).
 
