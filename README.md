@@ -5,26 +5,26 @@ A free, open-source tool for amateur radio operators planning to operate from Ch
 - Tap anywhere on the island to get the skyline, the takeoff-angle profile, the antenna's elevation pattern and the terrain gain toward EU, NA, JA, VK/ZL, plus EU and NA long path
 - Heatmap of terrain advantage for a horizontal dipole or a 1/4λ vertical, including the saltwater effect for verticals and slope/cliff effects for horizontal antennas
 - Propagation wheels for each target, 24 hours by band (160 m to 6 m), using SFI, K and A (live from NOAA SWPC when the page can reach it, otherwise entered by hand)
-- Japanese and English interface; works on phones; one self-contained HTML file that runs offline
+- Japanese and English interface; works on phones; one small HTML file (about 70 KB) with no install
 
-**The code is completely free.** You may use, copy, modify, share and sell it, for any purpose, without asking. The only condition is the short MIT notice (see [LICENSE](LICENSE)). The map and elevation data inside the file come from the Geospatial Information Authority of Japan (GSI) and have their own conditions, explained below.
+**The code is completely free.** You may use, copy, modify, share and sell it, for any purpose, without asking. The only condition is the short MIT notice (see [LICENSE](LICENSE)). **No map data is built into the file.** Maps, aerial photos and elevation data are loaded live from the servers of the Geospatial Information Authority of Japan (GSI) each time the page opens, so the file can be shared freely. GSI's credit requirement is explained below.
 
 ---
 
 ## How to use
 
-1. Open `index.html` in a current browser (Chrome, Edge, Safari, Firefox). No installation, no server, no account.
+1. Open `Chichijima DX analyzer.html` in a current browser (Chrome, Edge, Safari, Firefox). No installation and no account are needed. An internet connection is required, because maps and elevation data come from GSI's servers.
 2. Pick band, antenna, target, power and mode at the top. The default is 50 W CW.
 3. Tap the map or choose a point from the list. Save your own candidate sites with "Save this point" (stored only in your browser).
 
-To put it online for others, upload the single HTML file to any static host (for example GitHub Pages).
+To put it online for others, upload the HTML file to any static host. With GitHub Pages: create a public repository, add the file renamed to `index.html` plus README.md and LICENSE, then turn on Pages under Settings → Pages (branch `main`, folder `/`).
 
 ## Licence
 
 | Part | Owner | Terms |
 |---|---|---|
 | Program code (HTML, CSS, JavaScript, propagation and terrain models) | DS1TUW and contributors | MIT License: free for any use, including commercial, with no warranty |
-| Elevation, aerial photo, standard map and place-name data embedded in the file | Geospatial Information Authority of Japan (GSI) | GSI Content Terms of Use, plus the Survey Act where it applies (see below) |
+| Maps, aerial photos and elevation tiles shown by the app (loaded live, not included) | Geospatial Information Authority of Japan (GSI) | GSI Content Terms of Use: attribution required |
 | Space-weather values fetched at run time | NOAA Space Weather Prediction Center | US Government data; not stored in the file |
 
 No third-party code libraries or fonts are bundled. "VOACAP" is mentioned only to describe the style of the chart. This project does not contain VOACAP code and is not affiliated with it.
@@ -35,12 +35,16 @@ Source: Geospatial Information Authority of Japan (国土地理院), GSI tiles (
 
 **This app was created by processing GSI tiles** (reprojection, cropping, hillshading and terrain analysis). It was not made or endorsed by GSI.
 
-What GSI asks of anyone who uses or redistributes this file:
+Maps and photos are loaded in real time from GSI's tile servers and are not stored in this repository or in the HTML file. GSI states that websites and software that read GSI tiles from its servers in real time may use them with attribution only, and need no application.
 
-- **Keep the credit.** GSI asks users to always state the source, and to say separately that the content was edited or processed. Processed content must not be presented as if GSI made it. While the maps are on screen, the credit should stay visible. The app already shows it in the map corner and in the Data section. Please do not remove it.
-- **Public redistribution may need a free GSI approval.** GSI tiles that a website loads live from GSI's own servers need only a credit, with no application. This file is different: it embeds copied and reprojected map, photo and elevation images. Under the Survey Act (測量法, Articles 29 and 30), copying basic survey results to make them available to an unspecified public requires GSI's prior approval. Approval carries no fee and no royalty, and usually takes about two weeks. If you publish this file widely, apply first through GSI's online one-stop service (https://service.gsi.go.jp/onestop/). Alternatively, change the app to load GSI tiles live instead of embedding them.
+What this means for anyone who uses or redistributes the app:
 
-This is not legal advice. Check GSI's current rules before publishing: https://www.gsi.go.jp/LAW/2930-index.html
+- **Keep the credit.** GSI asks that the source always be shown while its maps are on screen. If you edit or process the content, say so separately, and do not present the result as if GSI made it. The app shows this credit in the map corner and in the Data section. Please do not remove it.
+- **Keep the tiles live.** If you change the app so that it bundles copies of GSI map, photo or elevation images, that copy may need a (free) approval from GSI under the Survey Act (測量法). The live-loading design avoids this.
+- **Be gentle with GSI's servers.** The app loads only the tiles needed for Chichijima and caps the number of map tiles it requests at once. Please keep it that way.
+- Point positions in the app are approximate coordinates that reference GSI annotations. Peaks are snapped to the nearby maximum of the live elevation data.
+
+This is not legal advice. Check GSI's current rules if you change how the data is used: https://www.gsi.go.jp/LAW/2930-index.html
 
 ## Model limits
 
@@ -58,8 +62,8 @@ Issues and pull requests are welcome. Ideas: other islands, more antenna types, 
 
 アマチュア無線の父島（JD1）運用向けの、無料・オープンソースの地形と伝搬の解析ツールです。**プログラムは MIT ライセンスで、商用を含めて自由に利用・改変・再配布できます。** ただし、内蔵している地図・標高・写真・注記のデータは国土地理院のコンテンツです。
 
-- **出典表示:** 「出典：国土地理院（地理院タイルを加工して作成）」を消さないでください。
-- **広く公開する場合:** 地理院タイルを複製して埋め込んでいるため、測量法第29条・第30条の承認申請（無料）が必要になる場合があります。
+- **データは内蔵していません:** 地図・写真・標高は表示のたびに国土地理院のサーバーからリアルタイムに読み込みます（申請不要・出典表示のみ）。
+- **出典表示:** 「出典：地理院タイル」の表示を消さないでください。
 
 本アプリは国土地理院が作成したものではありません。
 
@@ -67,5 +71,5 @@ Issues and pull requests are welcome. Ideas: other islands, more antenna types, 
 
 일본 오가사와라 치치지마(JD1)에서 운용할 햄을 위한 무료 오픈소스 지형·전파 분석 도구입니다. **프로그램 코드는 MIT 라이선스라서 상업적 이용을 포함해 누구나 자유롭게 쓰고, 고치고, 배포할 수 있습니다.** 다만 파일 안에 든 지도·표고·항공사진·지명 데이터는 일본 국토지리원 자료입니다.
 
-- **출처 표기:** "出典：国土地理院（地理院タイルを加工して作成）"를 지우지 말아 주세요.
-- **공개 배포할 때:** 지도 데이터를 복제해 내장하고 있어서, 일본 측량법에 따른 국토지리원 승인(무료)이 필요할 수 있습니다.
+- **지도 데이터를 내장하지 않습니다:** 지도·항공사진·표고는 열 때마다 국토지리원 서버에서 실시간으로 불러옵니다. 그래서 신청 없이 출처 표기만으로 쓸 수 있고, 파일을 자유롭게 배포해도 됩니다.
+- **출처 표기:** 화면의 "出典：地理院タイル" 표기를 지우지 말아 주세요.

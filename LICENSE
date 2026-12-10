@@ -20,8 +20,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-This license covers the program code only. Map, elevation, aerial-photo and
-place-name data embedded in "Chichijima DX analyzer.html" are content of the
-Geospatial Information Authority of Japan (GSI) and are subject to the GSI
-Content Terms of Use and, where applicable, the Survey Act of Japan.
-See README.md.
+This license covers the program code only. Maps, aerial photos and elevation
+data shown by the app are loaded live from the servers of the Geospatial
+Information Authority of Japan (GSI) and are not part of this software. They
+are subject to the GSI Content Terms of Use. See README.md.
