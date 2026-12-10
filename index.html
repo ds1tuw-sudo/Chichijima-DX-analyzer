@@ -79,7 +79,7 @@ button,select,input{font:inherit;color:inherit}
   <div class="zoom"><button id="zin" aria-label="zoom in">+</button><button id="zout" aria-label="zoom out">−</button><button id="zfit" aria-label="fit">⤢</button></div>
   <div id="busy"></div>
   <div class="legend" id="legend"></div>
-  <div class="attr">出典：国土地理院</div>
+  <div class="attr"><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener" style="color:inherit">出典：国土地理院（地理院タイルを加工して作成）</a></div>
  </div>
 </section>
 
@@ -248,7 +248,7 @@ whTitle:'伝搬ホイール（地形込み）',flat:'平地アンテナで比較
 legend:'地形利得（平地比）',sel:'選択地点',elev:'標高',dsea:'海まで',grid:'グリッド',land:'陸',seaW:'海上',nowOpen:'今：',none:'なし',best:'最良',
 ldFetch:'国土地理院 DEM を取得中…',ldCache:'保存済み DEM を読み込み中…',ldFail:'DEM を取得できませんでした。オンラインで開くか、書き出した DEM ファイルを読み込んでください。',ldRetry:'再試行',ldBuild:'地形グリッドを作成中…',
 busy:'解析中',swOk:'NOAA SWPC',swOff:'オフライン：手入力',swCache:'前回値',demGSI:'DEM: 国土地理院 DEM10B（20 m グリッド）',demAWS:'DEM: AWS Terrain Tiles（SRTM 系、海岸精度低め）',demFile:'DEM: ファイル',
-bg:'背景',bgP:'航空写真',bgM:'標準地図',bgH:'陰影図',myName:'名前（任意）',mySave:'この地点を保存',myDel:'削除',grpPk:'山',grpVw:'展望・地物',grpCs:'海岸',grpCp:'岬',grpMy:'マイ地点',goto:'— 地点へ移動 —',ldEmb:'内蔵 DEM を展開中…',noDS:'このブラウザは内蔵データの展開に対応していません。最新の Chrome / Safari / Edge で開いてください。',demEmb:'DEM: 国土地理院 DEM10B 内蔵（20 m）',attr:'出典：国土地理院（地理院タイル：DEM10B、シームレス空中写真、標準地図、注記）。地点の座標は国土地理院の注記を基準に、山頂は DEM の近傍最高点、海岸・岬は最寄りの陸セルへ補正しています。',
+bg:'背景',bgP:'航空写真',bgM:'標準地図',bgH:'陰影図',myName:'名前（任意）',mySave:'この地点を保存',myDel:'削除',grpPk:'山',grpVw:'展望・地物',grpCs:'海岸',grpCp:'岬',grpMy:'マイ地点',goto:'— 地点へ移動 —',ldEmb:'内蔵 DEM を展開中…',noDS:'このブラウザは内蔵データの展開に対応していません。最新の Chrome / Safari / Edge で開いてください。',demEmb:'DEM: 国土地理院 DEM10B 内蔵（20 m）',attr:'出典：国土地理院（地理院タイル：標高タイル DEM10B、シームレス空中写真、標準地図、注記）。地理院タイルを加工して作成（再投影・切り出し・陰影・解析）。本アプリは国土地理院が作成したものではありません。https://maps.gsi.go.jp/development/ichiran.html 。地点の座標は国土地理院の注記を基準に、山頂は DEM の近傍最高点、海岸・岬は最寄りの陸セルへ補正しています。',
 tipBand:'バンド',tipRel:'信頼度',tipSnr:'S/N',tipMuf:'MUF',tipAng:'仰角',tipHop:'ホップ',tipG:'送信利得',tipK:'K の影響'},
 en:{title:'Chichijima DX Site Analyzer',band:'Band',pol:'Antenna',polH:'Horizontal dipole',polV:'Vertical 1/4λ',tgt:'Target',all4:'Avg of 4 regions',all:'All directions 360°',hdip:'Dipole height m',hbase:'Vertical base m',pwr:'Power W',mode:'Mode',res:'Analysis grid',opac:'Intensity',auto:'Auto scale',
 swTitle:'Space weather',swFetch:'Update from NOAA',use90:'Use 90-day mean SFI',date:'Date',rxenv:'RX noise',nq:'Quiet rural',nr:'Rural',ns:'Residential',ptTitle:'Selected point',clickHint:'click the map',tblTitle:'Terrain gain by target',thT:'Target',thAz:'Bearing',thD:'Dist',thAng:'Takeoff',thHz:'Horizon',
@@ -257,7 +257,7 @@ whTitle:'Propagation wheels (with terrain)',flat:'Compare with flat-ground anten
 legend:'Terrain gain vs flat',sel:'Selected point',elev:'Elevation',dsea:'To sea',grid:'Grid',land:'land',seaW:'on water',nowOpen:'Now: ',none:'none',best:'best',
 ldFetch:'Downloading GSI elevation tiles…',ldCache:'Loading saved DEM…',ldFail:'Could not download the DEM. Open the page online, or import an exported DEM file.',ldRetry:'Retry',ldBuild:'Building terrain grid…',
 busy:'Analysing',swOk:'NOAA SWPC',swOff:'Offline: manual input',swCache:'last values',demGSI:'DEM: GSI DEM10B (20 m grid)',demAWS:'DEM: AWS Terrain Tiles (SRTM-based, coarse coastline)',demFile:'DEM: file',
-bg:'Base map',bgP:'Aerial photo',bgM:'Standard map',bgH:'Hillshade',myName:'Name (optional)',mySave:'Save this point',myDel:'Delete',grpPk:'Peaks',grpVw:'Lookouts & landmarks',grpCs:'Beaches',grpCp:'Capes',grpMy:'My points',goto:'— Jump to a point —',ldEmb:'Unpacking built-in DEM…',noDS:'This browser cannot unpack the built-in data. Please use a current Chrome, Safari or Edge.',demEmb:'DEM: GSI DEM10B built in (20 m)',attr:'Source: Geospatial Information Authority of Japan (GSI tiles: DEM10B, seamless aerial photo, standard map, annotations). Point positions follow GSI annotations; peaks are snapped to the nearby DEM maximum, beaches and capes to the nearest land cell.',
+bg:'Base map',bgP:'Aerial photo',bgM:'Standard map',bgH:'Hillshade',myName:'Name (optional)',mySave:'Save this point',myDel:'Delete',grpPk:'Peaks',grpVw:'Lookouts & landmarks',grpCs:'Beaches',grpCp:'Capes',grpMy:'My points',goto:'— Jump to a point —',ldEmb:'Unpacking built-in DEM…',noDS:'This browser cannot unpack the built-in data. Please use a current Chrome, Safari or Edge.',demEmb:'DEM: GSI DEM10B built in (20 m)',attr:'Source: Geospatial Information Authority of Japan (GSI tiles: DEM10B elevation, seamless aerial photo, standard map, annotations). Created by processing GSI tiles (reprojection, cropping, hillshading, analysis). This app is not made or endorsed by GSI. https://maps.gsi.go.jp/development/ichiran.html . Point positions follow GSI annotations; peaks are snapped to the nearby DEM maximum, beaches and capes to the nearest land cell.',
 tipBand:'Band',tipRel:'REL',tipSnr:'S/N',tipMuf:'MUF',tipAng:'Angle',tipHop:'Hops',tipG:'TX gain',tipK:'K effect'}};
 let LG='ja';try{LG=localStorage.getItem('cdx-lang')||'ja';}catch(e){}
 const t=k=>(T[LG]&&T[LG][k])||T.ja[k]||k;
