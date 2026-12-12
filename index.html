@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chichijima DX Site Analyzer</title>
-<meta name="claude:search" content="An amateur-radio site analyzer for Chichijima in the Ogasawara Islands. Tap anywhere on an aerial photo or map to see a heatmap of terrain advantage toward EU, NA, JA and VK/ZL for horizontal or vertical antennas, a skyline, takeoff profile and VOACAP-style propagation wheels. Japanese and English interface.">
+<title>Chichijima DX Site Analyzer · DS1TUW</title>
+<meta name="claude:search" content="An amateur-radio site analyzer for Chichijima, Ogasawara (JD1). Tap a spot on the map to see terrain-gain heatmaps toward EU, NA, JA, VK/ZL, SA, AF and the EU/NA long paths, with skyline, takeoff profile and VOACAP-style propagation wheels. Japanese, English and Korean interface.">
 <style>
 /* VOICE: field instrument for a DXpedition operator — exact, calm, dense
    IDEA: a nautical chart overprinted with a propagation wheel
@@ -19,12 +19,13 @@ button,select,input{font:inherit;color:inherit}
 <style>
 .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;background:#0f2a3d;color:#eef4f7}
 .top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.01em}
+.top .by{font-size:11.5px;color:#8fb0c4;font-weight:400;margin-left:-8px;align-self:flex-end;padding-bottom:3px}
 .top .sub{font-size:12.5px;color:#a9c2d1;flex:1}
 .top button{background:#1e4560;border:1px solid #3a6684;border-radius:6px;padding:6px 10px;color:#fff;cursor:pointer;min-height:34px}
 .top button.on{background:#eef4f7;color:#0f2a3d}
 </style>
 <header class="top">
- <h1 data-i="title">父島 DX サイト解析</h1>
+ <h1 data-i="title">父島 DX サイト解析</h1><span class="by">by DS1TUW</span>
  <div class="sub" id="demStatus">—</div>
  <div><button id="lgJA" class="on">日本語</button> <button id="lgEN">English</button> <button id="lgKO">한국어</button></div>
 </header>
@@ -32,7 +33,7 @@ button,select,input{font:inherit;color:inherit}
 <style>
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:0;min-height:calc(100vh - 54px)}
 @media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}.mapcol{border-right:0}.mapbox{flex:none;height:62vh;min-height:340px}}
-@media(max-width:600px){.top{padding:8px 12px;gap:8px}.top h1{font-size:16px}.top .sub{font-size:11px;flex-basis:100%;order:3}
+@media(max-width:600px){.top .by{margin-left:-3px}.top{padding:8px 12px;gap:8px}.top h1{font-size:16px}.top .sub{font-size:11px;flex-basis:100%;order:3}
 .bar{gap:6px 8px;padding:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.bar label{font-size:10.5px}
 .bar select,.bar input[type=number]{font-size:16px;width:100%}.bar .chk{grid-column:span 1}
 .panel{padding:10px 8px 24px}.card{padding:10px}.legend{max-width:190px;font-size:10.5px;left:8px;bottom:8px}.legend .gb{width:150px}
@@ -62,16 +63,18 @@ button,select,input{font:inherit;color:inherit}
 <section class="mapcol">
  <div class="bar">
   <label><span data-i="band">バンド</span><select id="band"></select></label>
-  <label><span data-i="pol">アンテナ</span><select id="pol"><option value="H" data-i="polH">水平ダイポール</option><option value="V" data-i="polV">垂直 1/4λ</option></select></label>
-  <label><span data-i="tgt">方向</span><select id="tgt"><option value="EU">EU</option><option value="EUL">EU LP</option><option value="NA">NA</option><option value="NAL">NA LP</option><option value="JA">JA</option><option value="VK">VK/ZL</option><option value="ALL4" data-i="all4">4地域平均</option><option value="ALL" data-i="all">全方向 360°</option></select></label>
-  <label><span data-i="hdip">ダイポール高 m</span><input id="hant" type="number" min="2" max="40" step="1" value="10"></label>
+  <label><span data-i="pol">アンテナ</span><select id="pol"></select></label>
+  <label class="ilw" style="display:none"><span data-i="ilV">L 수직부 m</span><input id="ilv" type="number" min="1" max="40" step="0.5"></label>
+  <label class="ilw" style="display:none"><span data-i="ilH">L 수평부 m</span><input id="ilh" type="number" min="0" max="60" step="0.5"></label>
+  <label id="txgWrap" style="display:none"><span data-i="txG">추가 이득 dB</span><input id="txgTop" type="number" step="0.5" min="-10" max="20"></label>
+  <label><span data-i="tgt">方向</span><select id="tgt"><option value="EU">EU</option><option value="EUL">EU LP</option><option value="NA">NA</option><option value="NAL">NA LP</option><option value="JA">JA</option><option value="VK">VK/ZL</option><option value="SA">SA</option><option value="AF">AF</option><option value="ALL4" data-i="all4">6개 지역 평균</option><option value="ALL" data-i="all">전 방향 360°</option></select></label>
   <label><span data-i="hbase">垂直 基部高 m</span><input id="base" type="number" min="0" max="10" step="0.5" value="1"></label>
-  <label><span data-i="pwr">出力 W</span><input id="pwr" type="number" min="1" max="1500" step="1" value="50"></label>
-  <label><span data-i="mode">モード</span><select id="mode"><option value="CW">CW</option><option value="SSB">SSB</option><option value="FT8">FT8</option><option value="RTTY">RTTY</option></select></label>
+  <label><span data-i="hdip">ダイポール高 m</span><input id="hant" type="number" min="2" max="40" step="1" value="10"></label>
   <label><span data-i="res">解析解像度</span><select id="stride"><option value="2">40 m</option><option value="3">60 m</option><option value="5">100 m</option></select></label>
   <label><span data-i="opac">濃さ</span><input id="opac" type="range" min="0" max="100" value="80" style="width:90px;min-height:34px"></label>
-  <label><span data-i="bg">背景</span><select id="bgl"><option value="std" data-i="bgM">標準地図</option><option value="photo" data-i="bgP">航空写真</option><option value="hill" data-i="bgH">陰影図</option></select></label>
-  <label><span data-i="hm">ヒートマップ</span><select id="hm"><option value="adv" data-i="hmAdv">地形利得（平地比）</option><option value="vh" data-i="hmVH">垂直 vs ダイポール</option></select></label>
+  <label><span data-i="bg">背景</span><select id="bgl"></select></label>
+  <label><span data-i="hm">ヒートマップ</span><select id="hm"><option value="adv" data-i="hmAdv">地形利得（平地比）</option><option value="vh" data-i="hmVH">垂直 vs ダイポール</option><option value="hz" data-i="hmHz">수평선 앙각</option><option value="cov" data-i="hmCov">방향 커버리지</option><option value="ab" data-i="hmAB">두 방향 비교</option><option value="ht" data-i="hmHt">최적 다이폴 높이</option><option value="sea" data-i="hmSea">수직 안테나 해수 효과</option></select></label>
+  <label id="tgtBWrap" style="display:none"><span data-i="tgtB">비교 방향 B</span><select id="tgtB"></select></label>
   <label class="chk"><input id="auto" type="checkbox" checked><span data-i="auto">自動スケール</span></label>
  </div>
  <div class="mapbox" id="mapbox">
@@ -80,7 +83,7 @@ button,select,input{font:inherit;color:inherit}
   <div class="zoom"><button id="zin" aria-label="zoom in">+</button><button id="zout" aria-label="zoom out">−</button><button id="zfit" aria-label="fit">⤢</button></div>
   <div id="busy"></div>
   <div class="legend" id="legend"></div>
-  <div class="attr"><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener" style="color:inherit">出典：地理院タイル（標高タイルを加工して作成）</a></div>
+  <div class="attr"><span id="attrMap"><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener" style="color:inherit">出典：地理院タイル（標高タイルを加工して作成）</a></span></div>
  </div>
 </section>
 
@@ -103,6 +106,14 @@ th,td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;white
 th:first-child,td:first-child{text-align:left}
 th{font-weight:600;color:var(--mut);font-size:11px}
 .pos{color:#b4123c;font-weight:700}
+#abBox h3{font-size:13px;margin:0 0 4px}
+#tbl tr.tr{cursor:pointer}#tbl tr.tr:hover td{background:#f1f5f9}#tbl tr.act td{background:#e0ecf5}#tbl tr.act td:first-child{box-shadow:inset 3px 0 0 #0f2a3d}
+#setCard details{border-top:1px solid var(--line);padding:6px 0}#setCard summary{cursor:pointer;font-weight:600;font-size:13px;min-height:30px;display:flex;align-items:center}
+.ck{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;margin:6px 0}.ck label{display:flex;align-items:center;gap:5px;min-height:30px}
+.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:11.5px;color:var(--mut);margin:6px 0}.sg label{display:flex;flex-direction:column;gap:2px}.sg select,.sg input{min-height:34px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:14px;color:var(--ink);background:#fff;width:100%}
+.at{width:auto}.at td{padding:3px 4px}.at input{width:64px;min-height:30px;border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:14px}
+@media(max-width:600px){.sg{grid-template-columns:repeat(2,minmax(0,1fr))}.sg select,.sg input,.at input{font-size:16px}}
+.hm{display:none}
 @media(max-width:600px){th,td{padding:4px 2px;font-size:11.5px}th{font-size:10px}.hm{display:none}}.neg{color:#64748b}
 .sw3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .cv{position:relative;width:100%}
@@ -121,6 +132,34 @@ th{font-weight:600;color:var(--mut);font-size:11px}
 </style>
 <aside class="panel">
  <div class="card">
+  <h2><span data-i="ptTitle">選択地点</span><small data-i="clickHint">地図をクリック</small></h2>
+  <div class="pt" id="ptInfo">—</div>
+  <div class="row" id="spotRow" style="display:none"><span data-i="spots">추천 지점</span><div class="chips" id="spotBtns"></div></div>
+  <select id="poiSel" class="btn" style="width:100%;margin-top:8px"></select>
+  <form class="row" id="goForm"><input id="goIn" class="btn" style="flex:1;min-width:150px" data-ph="goPh" placeholder="27.0734, 142.2187 / QL17cb"><button class="btn" data-i="goBtn">이동</button></form>
+  <div class="row"><button class="btn" id="pinA" data-i="pinA">A 지점으로 고정</button><button class="btn" id="pinClr" data-i="pinClr" hidden>A 고정 해제</button><button class="btn" id="pngBtn" data-i="png">이미지 저장</button></div>
+  <div class="row"><input id="myName" class="btn" style="flex:1;min-width:120px" data-ph="myName" placeholder="名前"><button class="btn" id="mySave" data-i="mySave">この地点を保存</button><button class="btn" id="myDel" data-i="myDel" hidden>削除</button></div>
+ </div>
+
+ <div class="card">
+  <h2><span data-i="tblTitle">方向別 地形利得</span><small id="tblBand"></small></h2>
+  <div class="scroll" style="overflow-x:auto"><table><thead><tr><th data-i="thT">方向</th><th data-i="thAz">方位</th><th class="hm" data-i="thD">距離</th><th data-i="thAng">必要仰角</th><th data-i="thHz">水平線</th><th>H dBi</th><th>H Δ</th><th id="thV1">V dBi</th><th id="thV2">V Δ</th></tr></thead><tbody id="tbl"></tbody></table></div>
+  <div class="cap"><span data-i="tblClick"></span> <span data-i="tblCap">dB = 同じアンテナを平坦な平均大地に置いた場合との差（必要仰角帯・方向扇形の平均）</span></div>
+  <div id="abBox" style="margin-top:10px"></div>
+ </div>
+
+ <div class="card">
+  <h2><span data-i="geoTitle">地形と放射</span><small id="geoTgt"></small></h2>
+  <div class="sw3">
+   <div><div class="cv" style="aspect-ratio:1"><canvas id="cvHz"></canvas></div><div class="cap" data-i="capHz">スカイライン（外周 0°、中心 20°）</div></div>
+   <div><div class="cv" style="aspect-ratio:1"><canvas id="cvPat"></canvas></div><div class="cap" data-i="capPat">仰角パターン：実線=この地点 / 破線=平地</div></div>
+  </div>
+  <div class="chips" id="prSel" style="margin-top:8px"><button data-pr="10" data-i="pr10">10 km</button><button data-pr="2" data-i="pr2">근거리 2 km</button></div>
+  <div class="cv" style="height:150px;margin-top:6px"><canvas id="cvProf"></canvas></div>
+  <div class="cap" data-i="capProf">目標方位の断面（地球曲率補正済、青=海）と必要仰角の射線</div>
+ </div>
+
+ <div class="card">
   <h2><span data-i="swTitle">宇宙天気</span><small id="swStat">—</small></h2>
   <div class="sw">
    <label>SFI<input id="sfi" type="number" min="60" max="350" step="1" value="150"></label>
@@ -136,36 +175,18 @@ th{font-weight:600;color:var(--mut);font-size:11px}
  </div>
 
  <div class="card">
-  <h2><span data-i="ptTitle">選択地点</span><small data-i="clickHint">地図をクリック</small></h2>
-  <div class="pt" id="ptInfo">—</div>
-  <select id="poiSel" class="btn" style="width:100%;margin-top:8px"></select>
-  <div class="row"><input id="myName" class="btn" style="flex:1;min-width:120px" data-ph="myName" placeholder="名前"><button class="btn" id="mySave" data-i="mySave">この地点を保存</button><button class="btn" id="myDel" data-i="myDel" hidden>削除</button></div>
- </div>
-
- <div class="card">
-  <h2><span data-i="tblTitle">方向別 地形利得</span><small id="tblBand"></small></h2>
-  <div class="scroll" style="overflow-x:auto"><table><thead><tr><th data-i="thT">方向</th><th data-i="thAz">方位</th><th class="hm" data-i="thD">距離</th><th data-i="thAng">必要仰角</th><th data-i="thHz">水平線</th><th>H dBi</th><th>H Δ</th><th>V dBi</th><th>V Δ</th></tr></thead><tbody id="tbl"></tbody></table></div>
-  <div class="cap" data-i="tblCap">dB = 同じアンテナを平坦な平均大地に置いた場合との差（必要仰角帯・方向扇形の平均）</div>
- </div>
-
- <div class="card">
-  <h2><span data-i="geoTitle">地形と放射</span><small id="geoTgt"></small></h2>
-  <div class="sw3">
-   <div><div class="cv" style="aspect-ratio:1"><canvas id="cvHz"></canvas></div><div class="cap" data-i="capHz">スカイライン（外周 0°、中心 20°）</div></div>
-   <div><div class="cv" style="aspect-ratio:1"><canvas id="cvPat"></canvas></div><div class="cap" data-i="capPat">仰角パターン：実線=この地点 / 破線=平地</div></div>
-  </div>
-  <div class="cv" style="height:150px;margin-top:8px"><canvas id="cvProf"></canvas></div>
-  <div class="cap" data-i="capProf">目標方位の断面 0–10 km（地球曲率補正済、青=海）と必要仰角の射線</div>
- </div>
-
- <div class="card">
   <h2><span data-i="whTitle">伝搬ホイール（地形込み）</span><small id="whInfo"></small></h2>
+  <div class="row" style="margin:0 0 4px"><label style="display:flex;gap:6px;align-items:center"><span data-i="pwr">出力 W</span><input id="pwr" class="btn" type="number" min="1" max="1500" step="1" value="50" style="width:84px"></label>
+   <label style="display:flex;gap:6px;align-items:center"><span data-i="mode">モード</span><select id="mode" class="btn"><option value="CW">CW</option><option value="SSB">SSB</option><option value="FT8">FT8</option><option value="RTTY">RTTY</option></select></label></div>
   <div class="row" style="margin:0 0 8px"><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="flat"><span data-i="flat">平地アンテナで比較</span></label>
-   <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="jst"><span data-i="jstLbl">時刻を JST 表示</span></label></div>
+   <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="jst"><span data-i="jstLbl">시각을 KST로 표시</span></label></div>
   <div class="wheels" id="wheels"></div>
   <div class="relbar"></div><div class="lb cap" style="display:flex;justify-content:space-between"><span>REL 0%</span><span>50%</span><span>100%</span></div>
+  <div class="cap" data-i="grayCap"></div>
   <div class="cap" data-i="whCap">内側 160 m → 外側 6 m、上が 00 時。太線＝現在時刻、黒枠＝選択バンド。</div>
  </div>
+
+ <div class="card" id="setCard"></div>
 
  <div class="card">
   <h2 data-i="dataTitle">データ</h2>
@@ -177,8 +198,8 @@ th{font-weight:600;color:var(--mut);font-size:11px}
 <div id="tip"></div>
 
 <script id="core" type="text/x-core">
-var D2R=Math.PI/180, RE43=6371000*4/3;
-var STEPS=(()=>{const a=[];let d=0;for(const [e,s] of [[1000,20],[4000,50],[12000,150],[25000,400]]){while(d+s<=e+1e-6){d+=s;a.push(d);}}return Float32Array.from(a);})();
+var D2R=Math.PI/180, RE43=6371000*4/3, GER=13, GSG=0.005;
+var STEPS=(()=>{const a=[];let d=0;for(const [e,s] of [[1000,30],[4000,60],[16000,200]]){while(d+s<=e+1e-6){d+=s;a.push(d);}}return Float32Array.from(a);})();
 var NS=STEPS.length;
 function getProf(G,ix,iy,az,Hh,Ss){
  const sa=Math.sin(az*D2R)/G.mx, ca=-Math.cos(az*D2R)/G.my, W=G.W, Hn=G.H, E=G.elev, S=G.sea;
@@ -197,7 +218,12 @@ function fresnel(pol,psi,er,sig,lam){
 function elemGain(t,pol){return pol==='H'?2.15:2.15+20*Math.log10(Math.max(1e-3,Math.cos(Math.PI/2*Math.sin(t))/Math.cos(t)));}
 function afDb(gr,gi,w,He,t,lam){const dl=4*Math.PI*He*Math.sin(t)/lam,c=Math.cos(dl),s=Math.sin(dl);const re=1+w*(gr*c+gi*s),im=w*(gi*c-gr*s);return 20*Math.log10(Math.max(1e-3,Math.hypot(re,im)));}
 function radialLoss(ds,lam){const r=Math.max(0,ds-10)/lam;if(r<0.25)return 0.3;if(r<1)return 0.3+(r-0.25)/0.75*1.7;return 2.0;}
-function refGain(th,f,pol,h){const lam=300/f,t=th*D2R;const He=Math.max(0.3,h)+(pol==='V'?lam*0.125:0);const g=fresnel(pol,th,13,0.005,lam);return elemGain(t,pol)+afDb(g[0],g[1],1,He,t,lam)-(pol==='V'?2.0:0);}
+function refGain(th,f,pol,h,o){const lam=300/f,t=th*D2R;const He=Math.max(0.3,h)+(pol==='V'?((o&&o.heff!=null)?o.heff:lam*0.125):0);const g=fresnel(pol,th,GER,GSG,lam);return elemGain(t,pol)+afDb(g[0],g[1],1,He,t,lam)-(pol==='V'?((o&&o.vt==='e')?0.5:2.0):0);}
+function ilParts(j,f){const lam=300/f,k=2*Math.PI/lam,lv=Math.max(1,+j.lv||8),lh=Math.max(0,+j.lh||0),Lt=lv+lh;let a=0,b=0;const N=80;
+ for(let i=0;i<N;i++){const s=(i+.5)/N*Lt,I=Math.sin(k*(Lt-s)),p=I*I;if(s<lv)a+=p;else b+=p;}return {fv:Math.max(0.05,a/((a+b)||1)),heff:Math.min(lv,lam/4)*0.5,lv};}
+function mixDb(fv,gv,gh){return 10*Math.log10(fv*Math.pow(10,gv/10)+(1-fv)*Math.pow(10,gh/10));}
+function refAnt(th,f,j){if(j.pol==='L'){const p=j.il;return mixDb(p.fv,refGain(th,f,'V',j.base,{heff:p.heff}),refGain(th,f,'H',j.base+p.lv));}
+ return j.pol==='H'?refGain(th,f,'H',j.hant):refGain(th,f,'V',j.base,{vt:j.vt});}
 var SUFM=new Float32Array(NS),IDS=Float32Array.from(STEPS,(d,k)=>1/(d-(k?STEPS[k-1]:0)));
 function siteGain(Hh,Ss,A,th,f,pol,hz,ds,o){
  const lam=300/f,t=th*D2R,tt=Math.tan(t),hb=(o&&o.hb!=null)?o.hb:A-10;
@@ -210,28 +236,43 @@ function siteGain(Hh,Ss,A,th,f,pol,hz,ds,o){
   if(Ae-d*td-d*tt<=SUFM[k]-1e-6)continue;
   let clr=true;for(let j=0;j<k-1;j++)if(Ae-STEPS[j]*td<=Hh[j]){clr=false;break;}if(!clr)continue;
   const s=Math.atan(ts);psi=(t-s)/D2R;Dp=(Ae-(h0-d0*ts))*Math.cos(s);sea=Ss[k];break;}
- const g=sea?fresnel(pol,psi,80,5,lam):fresnel(pol,psi,13,0.005,lam);
+ const g=sea?fresnel(pol,psi,80,5,lam):fresnel(pol,psi,GER,GSG,lam);
  let G=elemGain(t,pol)+afDb(g[0],g[1],1,Dp*Math.sin(psi*D2R)/Math.sin(t),t,lam);
  if(th<hz)G-=Math.min(30,6+10*(hz-th));
- if(pol==='V')G-=radialLoss(ds,lam);
+ if(pol==='V')G-=(o&&o.vt==='e')?0.5:radialLoss(ds,lam);
  return G;
 }
+function antGain(Hh,Ss,th,j,Av,Ah,hzV,hzH,ds,o){const f=j.f;
+ if(j.pol==='H')return siteGain(Hh,Ss,Ah,th,f,'H',hzH,ds,o);
+ if(j.pol==='V')return siteGain(Hh,Ss,Av,th,f,'V',hzV,ds,o);
+ const p=j.il;return mixDb(p.fv,siteGain(Hh,Ss,Av,th,f,'V',hzV,ds,{heff:p.heff,ns:o.ns,hb:o.hb}),siteGain(Hh,Ss,Ah,th,f,'H',hzH,ds,o));}
+function antHeights(j,h0){const Av=h0+j.base;return [Av,j.pol==='H'?h0+j.hant:j.pol==='L'?Av+j.il.lv:Av];}
 function cellAdv(G,ix,iy,job,Hh,Ss){
- const i=iy*G.W+ix,h0=G.sea[i]?0:G.elev[i],A=h0+(job.pol==='H'?job.hant:job.base),ds=G.dsea[i];
+ const i=iy*G.W+ix,h0=G.sea[i]?0:G.elev[i],ds=job.nosea?1e6:G.dsea[i],o={vt:job.vt,ns:job.nosea,hb:h0},[Av,Ah]=antHeights(job,h0),P=job.pol;
  let tot=0;
  for(const g of job.groups){let s=0,ws=0;
-  for(const a of g.az){getProf(G,ix,iy,a.az,Hh,Ss);const hz=horizonDeg(Hh,A);
-   for(let j=0;j<g.angles.length;j++){let d=siteGain(Hh,Ss,A,g.angles[j],job.f,job.pol,hz,ds,{hb:h0})-g.ref[j];if(d<-20)d=-20;if(d>12)d=12;s+=d*a.w;ws+=a.w;}}
+  for(const a of g.az){getProf(G,ix,iy,a.az,Hh,Ss);if(job.nosea)Ss.fill(0);const hzV=P!=='H'?horizonDeg(Hh,Av):0,hzH=P!=='V'?horizonDeg(Hh,Ah):0;
+   for(let j=0;j<g.angles.length;j++){let d=antGain(Hh,Ss,g.angles[j],job,Av,Ah,hzV,hzH,ds,o)-g.ref[j];if(d<-20)d=-20;if(d>20)d=20;s+=d*a.w;ws+=a.w;}}
   tot+=s/ws;}
  return tot/job.groups.length;
 }
+function cellHz(G,ix,iy,job,Hh,Ss){const i=iy*G.W+ix,h0=G.sea[i]?0:G.elev[i],A=antHeights(job,h0)[job.pol==='H'?1:0];let tot=0;
+ for(const g of job.groups){let s=0,ws=0;for(const a of g.az){getProf(G,ix,iy,a.az,Hh,Ss);s+=horizonDeg(Hh,A)*a.w;ws+=a.w;}tot+=s/ws;}return tot/job.groups.length;}
+function evalCell(G,x,y,sp,Hh,Ss){const J=sp.jobs,A=j=>cellAdv(G,x,y,j,Hh,Ss);
+ switch(sp.kind){
+  case 'vh':return A(J[1])-A(J[0]);
+  case 'ab':case 'sea':return A(J[0])-A(J[1]);
+  case 'hz':return cellHz(G,x,y,J[0],Hh,Ss);
+  case 'cov':{let n=0,m=0;for(const j of J){const v=A(j);m+=v;if(v>0)n++;}return n+Math.max(0,Math.min(0.99,(m/J.length+10)/25));}
+  case 'ht':{const v=J.map(A),best=Math.max(...v);return v.findIndex(q=>q>=best-1);}
+  default:return A(J[0]);}}
 </script>
 <script id="wsrc" type="text/x-worker">
 let G=null;
 onmessage=e=>{const m=e.data;
  if(m.type==='init'){G=m.G;return;}
- if(m.type==='run'){const c=m.cells,out=new Float32Array(c.length),Hh=new Float32Array(NS),Ss=new Uint8Array(NS);
-  for(let n=0;n<c.length;n++){const i=c[n];out[n]=m.job2?cellAdv(G,i%G.W,(i/G.W)|0,m.job2,Hh,Ss)-cellAdv(G,i%G.W,(i/G.W)|0,m.job,Hh,Ss):cellAdv(G,i%G.W,(i/G.W)|0,m.job,Hh,Ss);if(n%400===0)postMessage({type:'prog',id:m.id,p:n/c.length});}
+ if(m.type==='run'){const sp=m.spec;if(sp.er){GER=sp.er;GSG=sp.sg;}const c=m.cells,out=new Float32Array(c.length),Hh=new Float32Array(NS),Ss=new Uint8Array(NS);
+  for(let n=0;n<c.length;n++){const i=c[n];out[n]=evalCell(G,i%G.W,(i/G.W)|0,sp,Hh,Ss);if(n%150===0)postMessage({type:'prog',id:m.id,n});}
   postMessage({type:'done',id:m.id,out},[out.buffer]);}
 };
 </script>
@@ -245,58 +286,45 @@ const $=id=>document.getElementById(id);
 
 /* ---------- i18n ---------- */
 const T={
-ja:{title:'父島 DX サイト解析',band:'バンド',pol:'アンテナ',polH:'水平ダイポール',polV:'垂直 1/4λ',tgt:'方向',all4:'4地域平均',all:'全方向 360°',hdip:'ダイポール高 m',hbase:'垂直 基部高 m',pwr:'出力 W',mode:'モード',res:'解析解像度',opac:'濃さ',auto:'自動スケール',
+ja:{title:'韓国 DX サイト解析',band:'バンド',pol:'アンテナ',polH:'水平ダイポール',polV:'垂直 1/4λ（地上設置）',tgt:'方向',all4:'6地域平均',all:'全方向 360°',hdip:'水平アンテナ高 m',hbase:'垂直 基部高 m',pwr:'出力 W',mode:'モード',res:'解析解像度',opac:'濃さ',auto:'自動スケール',
 swTitle:'宇宙天気',swFetch:'NOAA から更新',use90:'90日平均 SFI を使用',date:'日付',rxenv:'受信側ノイズ',nq:'静かな田園',nr:'田園',ns:'住宅地',ptTitle:'選択地点',clickHint:'地図をクリック',tblTitle:'方向別 地形利得',thT:'方向',thAz:'方位',thD:'距離',thAng:'必要仰角',thHz:'水平線',
-tblCap:'dBi = この地点に置いたアンテナの絶対利得（大地反射・遮蔽を含む）。Δ = 同じアンテナを平坦な平均大地に置いた場合との差。いずれも必要仰角帯・方向扇形の平均。平地での値は dBi − Δ。陸地の反射は凹凸を見込んで弱めているため、平地の値は NEC/EZNEC より 1–2 dB 低めに出ます。',geoTitle:'地形と放射',capHz:'スカイライン（外周 0°、中心 20°）',capPat:'仰角パターン：実線=この地点 / 破線=平地',capProf:'目標方位の断面 0–10 km（地球曲率補正済、青=海）と必要仰角の射線',
-whTitle:'伝搬ホイール（地形込み）',flat:'平地アンテナで比較',jstLbl:'時刻を JST 表示',whCap:'内側 160 m → 外側 6 m、上が 00 時。太線＝現在時刻、黒枠＝選択バンド。',dataTitle:'データ',exp:'DEM を書き出し',imp:'DEM を読み込み',redl:'DEM を再取得',aboutT:'モデルと限界',
+tblCap:'dBi = この地点に置いたアンテナの絶対利得（大地反射・遮蔽を含む）。Δ = 同じアンテナを平坦な平均大地に置いた場合との差。いずれも必要仰角帯・方向扇形の平均。平地での値は dBi − Δ。陸地の反射は凹凸を見込んで弱めているため、平地の値は NEC/EZNEC より 1–2 dB 低めに出ます。',geoTitle:'地形と放射',capHz:'スカイライン（外周 0°、中心 20°）',capPat:'仰角パターン：実線=この地点 / 破線=平地',capProf:'目標方位の断面（地球曲率補正済、青=海）と必要仰角の射線',
+whTitle:'伝搬ホイール（地形込み）',flat:'平地アンテナで比較',jstLbl:'時刻を KST 表示',whCap:'内側 160 m → 外側 6 m、上が 00 時。太線＝現在時刻、黒枠＝選択バンド。',dataTitle:'データ',exp:'DEM を書き出し',imp:'DEM を読み込み',redl:'DEM を再取得',aboutT:'モデルと限界',
 legend:'地形利得（平地比）',sel:'選択地点',elev:'標高',dsea:'海まで',grid:'グリッド',land:'陸',seaW:'海上',nowOpen:'今：',none:'なし',best:'最良',
-ldFetch:'国土地理院から標高タイルを取得中…',ldCache:'保存済み DEM を読み込み中…',ldFail:'国土地理院のサーバーから標高データを取得できませんでした。インターネット接続を確認して再試行してください。',ldRetry:'再試行',ldBuild:'地形グリッドを作成中…',
-busy:'解析中',swOk:'NOAA SWPC',swOff:'オフライン：手入力',swCache:'前回値',demGSI:'DEM: 国土地理院 DEM10B（20 m グリッド）',demAWS:'DEM: AWS Terrain Tiles（SRTM 系、海岸精度低め）',demFile:'DEM: ファイル',
-bg:'背景',bgP:'航空写真',bgM:'標準地図',bgH:'陰影図',myName:'名前（任意）',mySave:'この地点を保存',myDel:'削除',grpPk:'山',grpVw:'展望・地物',grpCs:'海岸',grpCp:'岬',grpMy:'マイ地点',goto:'— 地点へ移動 —',ldEmb:'内蔵 DEM を展開中…',noDS:'このブラウザは内蔵データの展開に対応していません。最新の Chrome / Safari / Edge で開いてください。',demEmb:'DEM: 国土地理院 標高タイル DEM10B（リアルタイム取得・20 m 解析格子）',attr:'出典：地理院タイル（標準地図・全国最新写真（シームレス）・標高タイル）。地図と写真は国土地理院のサーバーからリアルタイムに読み込んで表示しており、本アプリにはデータを内蔵していません。陰影図・ヒートマップ等は標高タイルを加工して作成。地点の位置は国土地理院の注記を参考に作成。本アプリは国土地理院が作成したものではありません。https://maps.gsi.go.jp/development/ichiran.html',
-hm:'ヒートマップ',hmAdv:'地形利得（平地比）',hmVH:'垂直 vs ダイポール',hBetter:'◀ ダイポール有利',vBetter:'垂直有利 ▶',tipBand:'バンド',tipRel:'信頼度',tipSnr:'S/N',tipMuf:'MUF',tipAng:'仰角',tipHop:'ホップ',tipG:'送信利得',tipK:'K の影響'},
-ko:{title:'치치지마 DX 사이트 분석',band:'밴드',pol:'안테나',polH:'수평 다이폴',polV:'수직 1/4λ',tgt:'방향',all4:'4개 지역 평균',all:'전 방향 360°',hdip:'다이폴 높이 m',hbase:'수직 기점 높이 m',pwr:'출력 W',mode:'모드',res:'분석 해상도',opac:'진하기',auto:'자동 스케일',
+ldFetch:'AWS から地形タイルを取得中…',ldCache:'保存済み DEM を読み込み中…',ldFail:'地形データを取得できませんでした。インターネット接続を確認して再試行してください。',ldRetry:'再試行',ldBuild:'地形グリッドを作成中…',
+busy:'解析中',swOk:'NOAA SWPC',swOff:'オフライン：手入力',swCache:'前回値',demAWS:'DEM: AWS Terrain Tiles（SRTM 系、海岸精度低め）',demFile:'DEM: ファイル',
+bg:'背景',bgP:'航空写真',bgM:'OpenStreetMap',bgH:'陰影図',myName:'名前（任意）',mySave:'この地点を保存',myDel:'削除',grpPk:'山',grpVw:'岬・名所',grpCs:'島',grpCp:'岬',grpMy:'マイ地点',goto:'— 地点へ移動 —',ldEmb:'内蔵 DEM を展開中…',noDS:'このブラウザは内蔵データの展開に対応していません。最新の Chrome / Safari / Edge で開いてください。',demEmb:'DEM: AWS Terrain Tiles（SRTM 等、リアルタイム取得・30 m 解析格子）',attr:'地図：© OpenStreetMap contributors（ODbL）。地形：AWS Terrain Tiles（Mapzen/Tilezen。SRTM：NASA・USGS、GMTED2010：USGS、ETOPO1：NOAA ほか）。地図と地形は毎回各サーバーからリアルタイムに読み込み、本アプリには内蔵していません。地点座標は概略で、山頂は地形データの近傍最高点へ補正します。',
+hm:'ヒートマップ',hmAdv:'地形利得（平地比）',hmVH:'垂直 vs ダイポール',hBetter:'◀ ダイポール有利',vBetter:'垂直有利 ▶',attrT:'地形：AWS Terrain Tiles',fix:'地図の誤りを報告',goPh:'緯度, 経度 またはグリッド（例：PM37mm）',goBtn:'移動',goBad:'座標またはグリッドを読み取れません',boxHint:'解析範囲の外をタップするとそこへ範囲を移動します',setTitle:'設定',sDir:'方向表示（地図の扇形・伝搬ホイール）',sAnt:'アンテナ',txAnt:'水平アンテナ',aDip:'水平ダイポール',aY2:'2エレ八木 (+3.5 dB)',aY3:'3エレ八木 (+5.5 dB)',aY4:'4エレ八木 (+7 dB)',aY5:'5エレ八木 (+8 dB)',aCus:'手入力',txG:'追加利得 dB',rxG:'相手局アンテナ dBi',sGnd:'陸地の大地',gR:'岩盤・非常に乾燥',gD:'乾燥地',gA:'平均',gW:'湿地・水田',sAng:'必要仰角（手動指定）',angAuto:'自動に戻す',angMin:'最小 °',angMax:'最大 °',sMap:'地図・解析',coast:'地形データの海岸線を重ねる',area:'解析範囲',sBand:'表示するバンド',shareCap:'アドレス欄のリンクに選択地点・バンド・方向・偏波が保存され、共有すると同じ画面が開きます。',yagiNote:'八木の利得を含む',sVw:'公式地図（VWorld）',vKey:'VWorld API キー',vCap:'韓国国土交通部 VWorld（国土地理情報院の数値地図ベース）の背景地図・航空写真を表示します。vworld.kr で無料のキーを取得し、このアプリを置いたアドレス（例：GitHub Pages）をサービス URL として登録してください。キーはこのブラウザにのみ保存されます。',vBase:'VWorld 基本地図',vSat:'VWorld 航空写真',vHyb:'VWorld ハイブリッド',vGray:'VWorld グレー地図',vAttr:'© 韓国国土交通部 VWorld',seaLv:'海面判定の高さ',seaCap:'地形データでこの高さ以下を海とみなします。黄海・南海岸の干潟のように潮位差が大きい所では 1～3 m が実際に近くなります。高すぎると低い干拓地や海岸平野も海になります。海岸線の重ね表示と合わせて調整してください。',cb:'カリブ',enc:'EU・NA・カリブ平均',wv:'扇形の大きさ',wvDbi:'絶対利得 dBi',wvD:'平地比の増減 dB',angMode:'仰角範囲',angStrict:'厳しめ（最少ホップ）',angLooseL:'ゆるめ（ホップ1回多く含む）',angCap:'ゆるめにすると、同じ距離をもう1ホップ多く跳ぶ経路の高い仰角まで範囲に含めます。低仰角が遮られた地点の評価が悲観的になりすぎません。',tblClick:'行をタップするとその方向に切り替わります。',hmHz:'地平線仰角（地形の遮り）',hmCov:'方向カバレッジ',hmAB:'2方向比較（A vs B）',hmHt:'最適ダイポール高',hmSea:'垂直アンテナの海水効果',tgtB:'比較方向 B',better:'有利',hzLeg:'目標方向の扇形で地形が遮る平均仰角です。濃いほど遮られています。',covLeg:'設定でオンにした方向のうち、平地より有利な方向の数です。',htLeg:'5/10/15/20 m のうち、最良の高さとの差が 1 dB 以内になる最も低い高さです。明るいほど低いダイポールで十分な地点です。',seaLeg:'同じ地点で海を陸に置き換えた場合と比べた利得です（海面反射とラジアル損失の差）。',aGP:'垂直 1/4λ GP（高所設置）',aIL:'逆L',aILs:'逆L',ilV:'L 垂直部 m',ilH:'L 水平部 m',spots:'おすすめ地点',spotsT:'ヒートマップ上位5地点を表示',pinA:'A 地点として固定',pinClr:'A の固定を解除',abT:'A 地点と比較',abOut:'A 地点が現在の地形範囲外のため比較できません。A の近くへ移動するか解析範囲を広げてください。',abCur:'現在',abDiff:'差',abCap:'差 = 現在地点 − A 地点',png:'画像を保存',pngTaint:'背景地図を画像に入れられないため陰影起伏で保存しました',grayCap:'橙の実線 = この地点の日の出・日の入り、色の破線 = 相手地域の日の出・日の入り（グレイライン）。',tcache:'表示したタイルをこのブラウザに保存（オフライン用）',tcClr:'保存タイルを削除',tcN:' 件保存',tcCap:'地形タイルは保存分を先に使い、地図タイルは常にサーバーから先に取得し、接続がないときだけ保存分を使います。一括ダウンロード機能はないので、出発前に運用地周辺を一度開いておいてください。',pr10:'10 km',pr2:'近距離 2 km',title:"父島 DX サイト解析",ldFetch:"国土地理院から標高タイルを取得中…",ldFail:"国土地理院のサーバーから標高データを取得できませんでした。インターネット接続を確認して再試行してください。",bgM:"標準地図",grpVw:"展望・地物",grpCs:"海岸",demEmb:"DEM: 国土地理院 標高タイル DEM10B（リアルタイム取得・20 m 解析格子）",attr:"出典：地理院タイル（標準地図・全国最新写真（シームレス）・標高タイル）。地図と写真は国土地理院のサーバーからリアルタイムに読み込んで表示しており、本アプリにはデータを内蔵していません。陰影図・ヒートマップ等は標高タイルを加工して作成。地点の位置は国土地理院の注記を参考に作成。本アプリは国土地理院が作成したものではありません。https://maps.gsi.go.jp/development/ichiran.html",jstLbl:"時刻を JST 表示",attrMapT:"出典：地理院タイル（標高タイルを加工して作成）",goPh:"緯度, 経度 またはグリッド（例: QL17cb）",outRange:"解析範囲（父島・兄島・弟島周辺）の外です",seaCap:"国土地理院の標高タイルは海を「データなし」として扱うため、通常は 0 m のままで構いません。低い浜を海として扱いたいときだけ上げてください。",tipBand:'バンド',tipRel:'信頼度',tipSnr:'S/N',tipMuf:'MUF',tipAng:'仰角',tipHop:'ホップ',tipG:'送信利得',tipK:'K の影響'},
+ko:{title:'한국 DX 사이트 분석',band:'밴드',pol:'안테나',polH:'수평 다이폴',polV:'수직 1/4λ (지면 설치)',tgt:'방향',all4:'6개 지역 평균',all:'전 방향 360°',hdip:'수평 안테나 높이 m',hbase:'수직 기점 높이 m',pwr:'출력 W',mode:'모드',res:'분석 해상도',opac:'진하기',auto:'자동 스케일',
 swTitle:'우주 날씨',swFetch:'NOAA에서 갱신',use90:'90일 평균 SFI 사용',date:'날짜',rxenv:'수신 측 노이즈',nq:'조용한 전원',nr:'전원',ns:'주거지',ptTitle:'선택 지점',clickHint:'지도를 클릭',tblTitle:'방향별 지형 이득',thT:'방향',thAz:'방위',thD:'거리',thAng:'필요 앙각',thHz:'수평선',
-tblCap:'dBi = 이 지점에 세운 안테나의 절대 이득(지면 반사·가림 포함). Δ = 같은 안테나를 평탄한 평균 지면에 세웠을 때와의 차이. 둘 다 필요 앙각 범위와 방향 부채꼴의 평균입니다. 평지 값은 dBi − Δ. 육지 반사는 요철을 감안해 약하게 잡았기 때문에 평지 값이 NEC/EZNEC보다 1–2 dB 낮게 나옵니다.',geoTitle:'지형과 방사',capHz:'스카이라인(바깥 0°, 중심 20°)',capPat:'앙각 패턴: 실선 = 이 지점 / 점선 = 평지',capProf:'목표 방위 단면 0–10 km(지구 곡률 보정, 파랑 = 바다)와 필요 앙각 방사선',
-whTitle:'전파 휠(지형 반영)',flat:'평지 안테나로 비교',jstLbl:'시각을 JST로 표시',whCap:'안쪽 160 m → 바깥 6 m, 위쪽이 00시. 굵은 선 = 현재 시각, 검은 테두리 = 선택 밴드.',dataTitle:'데이터',exp:'DEM 내보내기',imp:'DEM 불러오기',redl:'DEM 다시 받기',aboutT:'모델과 한계',
+tblCap:'dBi = 이 지점에 세운 안테나의 절대 이득(지면 반사·가림 포함). Δ = 같은 안테나를 평탄한 평균 지면에 세웠을 때와의 차이. 둘 다 필요 앙각 범위와 방향 부채꼴의 평균입니다. 평지 값은 dBi − Δ. 육지 반사는 요철을 감안해 약하게 잡았기 때문에 평지 값이 NEC/EZNEC보다 1–2 dB 낮게 나옵니다.',geoTitle:'지형과 방사',capHz:'스카이라인(바깥 0°, 중심 20°)',capPat:'앙각 패턴: 실선 = 이 지점 / 점선 = 평지',capProf:'목표 방위 단면(지구 곡률 보정, 파랑 = 바다)와 필요 앙각 방사선',
+whTitle:'전파 휠(지형 반영)',flat:'평지 안테나로 비교',jstLbl:'시각을 KST로 표시',whCap:'안쪽 160 m → 바깥 6 m, 위쪽이 00시. 굵은 선 = 현재 시각, 검은 테두리 = 선택 밴드.',dataTitle:'데이터',exp:'DEM 내보내기',imp:'DEM 불러오기',redl:'DEM 다시 받기',aboutT:'모델과 한계',
 legend:'지형 이득(평지 대비)',sel:'선택 지점',elev:'표고',dsea:'바다까지',grid:'그리드',land:'육지',seaW:'해상',nowOpen:'지금: ',none:'없음',best:'최적',
-ldFetch:'국토지리원에서 표고 타일을 받는 중…',ldCache:'저장된 DEM 불러오는 중…',ldFail:'국토지리원 서버에서 표고 데이터를 받지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.',ldRetry:'다시 시도',ldBuild:'지형 격자 만드는 중…',
-busy:'분석 중',swOk:'NOAA SWPC',swOff:'오프라인: 직접 입력',swCache:'이전 값',demGSI:'DEM: 국토지리원 DEM10B(20 m 격자)',demAWS:'DEM: AWS Terrain Tiles',demFile:'DEM: 파일',
-bg:'배경',bgP:'항공사진',bgM:'표준지도',bgH:'음영도',myName:'이름(선택)',mySave:'이 지점 저장',myDel:'삭제',grpPk:'산',grpVw:'전망대·지형지물',grpCs:'해안',grpCp:'곶',grpMy:'내 지점',goto:'— 지점으로 이동 —',ldEmb:'',noDS:'',demEmb:'DEM: 국토지리원 표고 타일 DEM10B(실시간 수신·20 m 분석 격자)',attr:'출처: 지리원 타일(표준지도·전국 최신 사진(심리스)·표고 타일), 일본 국토지리원. 지도와 사진은 국토지리원 서버에서 실시간으로 불러와 표시하며, 이 앱에는 데이터가 들어 있지 않습니다. 음영도·히트맵 등은 표고 타일을 가공해 만들었습니다. 지점 위치는 국토지리원 주기를 참고했습니다. 이 앱은 국토지리원이 만든 것이 아닙니다. https://maps.gsi.go.jp/development/ichiran.html',
-hm:'히트맵',hmAdv:'지형 이득(평지 대비)',hmVH:'수직 vs 다이폴',hBetter:'◀ 다이폴 유리',vBetter:'수직 유리 ▶',tipBand:'밴드',tipRel:'신뢰도',tipSnr:'S/N',tipMuf:'MUF',tipAng:'앙각',tipHop:'홉',tipG:'송신 이득',tipK:'K 영향'},
-en:{title:'Chichijima DX Site Analyzer',band:'Band',pol:'Antenna',polH:'Horizontal dipole',polV:'Vertical 1/4λ',tgt:'Target',all4:'Avg of 4 regions',all:'All directions 360°',hdip:'Dipole height m',hbase:'Vertical base m',pwr:'Power W',mode:'Mode',res:'Analysis grid',opac:'Intensity',auto:'Auto scale',
+ldFetch:'AWS에서 지형 타일을 받는 중…',ldCache:'저장된 DEM 불러오는 중…',ldFail:'지형 데이터를 받지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.',ldRetry:'다시 시도',ldBuild:'지형 격자 만드는 중…',
+busy:'분석 중',swOk:'NOAA SWPC',swOff:'오프라인: 직접 입력',swCache:'이전 값',demAWS:'DEM: AWS Terrain Tiles',demFile:'DEM: 파일',
+bg:'배경',bgP:'항공사진',bgM:'OpenStreetMap',bgH:'음영도',myName:'이름(선택)',mySave:'이 지점 저장',myDel:'삭제',grpPk:'산',grpVw:'곶·명소',grpCs:'섬',grpCp:'곶',grpMy:'내 지점',goto:'— 지점으로 이동 —',ldEmb:'',noDS:'',demEmb:'DEM: AWS Terrain Tiles(SRTM 등, 실시간 수신 · 30 m 분석 격자)',attr:'지도: © OpenStreetMap contributors(ODbL). 지형: AWS Terrain Tiles(Mapzen/Tilezen. SRTM: NASA·USGS, GMTED2010: USGS, ETOPO1: NOAA 등). 지도와 지형은 열 때마다 각 서버에서 실시간으로 불러오며 이 앱에는 들어 있지 않습니다. 주요 지점 좌표는 대략값이며, 산은 지형 데이터의 근처 최고점으로 보정합니다.',
+hm:'히트맵',hmAdv:'지형 이득(평지 대비)',hmVH:'수직 vs 다이폴',hBetter:'◀ 다이폴 유리',vBetter:'수직 유리 ▶',attrT:'지형: AWS Terrain Tiles',fix:'지도 오류 신고',goPh:'위도, 경도 또는 그리드(예: PM37mm)',goBtn:'이동',goBad:'좌표나 그리드를 읽지 못했습니다',boxHint:'분석 영역 밖을 누르면 그곳으로 영역을 옮깁니다',setTitle:'설정',sDir:'방향 표시(지도 부채꼴 · 전파 휠)',sAnt:'안테나',txAnt:'수평 안테나',aDip:'수평 다이폴',aY2:'2el 야기 (+3.5 dB)',aY3:'3el 야기 (+5.5 dB)',aY4:'4el 야기 (+7 dB)',aY5:'5el 야기 (+8 dB)',aCus:'직접 입력',txG:'추가 이득 dB',rxG:'상대국 안테나 dBi',sGnd:'육지 지면',gR:'암반·매우 건조',gD:'건조한 땅',gA:'평균',gW:'습한 땅·논',sAng:'필요 앙각(수동 지정)',angAuto:'자동값으로',angMin:'최소 °',angMax:'최대 °',sMap:'지도 · 분석',coast:'지형 데이터 해안선 겹쳐 보기',area:'분석 영역',sBand:'표시할 밴드',shareCap:'주소창의 링크에 선택 지점·밴드·방향·편파가 저장되어, 그대로 공유하면 같은 화면이 열립니다.',yagiNote:'야기 이득 포함',sVw:'공식 지도 (브이월드)',vKey:'브이월드 API 인증키',vCap:'국토교통부 브이월드(국토지리정보원 수치지도 기반)의 배경지도·영상지도를 켭니다. vworld.kr에서 무료로 인증키를 발급받고, 이 앱을 올린 주소(예: GitHub Pages)를 서비스 URL로 등록하세요. 키는 이 브라우저에만 저장됩니다.',vBase:'브이월드 기본지도',vSat:'브이월드 영상(항공사진)',vHyb:'브이월드 하이브리드',vGray:'브이월드 회색지도',vAttr:'© 국토교통부 브이월드',seaLv:'해수면 판정 높이',seaCap:'지형 데이터에서 이 높이 이하를 바다로 봅니다. 서해·남해 갯벌처럼 조차가 큰 곳은 1~3 m가 실제에 가깝습니다. 너무 높이면 낮은 간척지나 해안 평지도 바다로 처리됩니다. 해안선 겹쳐 보기와 함께 맞춰 보세요.',cb:'카리브',enc:'EU·NA·카리브 평균',wv:'부채꼴 크기 기준',wvDbi:'절대 이득 dBi',wvD:'평지 대비 증감 dB',angMode:'앙각 범위',angStrict:'엄격 (최소 홉 수)',angLooseL:'느슨 (홉 1회 더 포함)',angCap:'느슨하게 하면 같은 거리를 한 번 더 튀어 가는 경로의 높은 앙각까지 범위에 넣습니다. 저각이 막힌 곳의 평가가 덜 비관적이 됩니다.',tblClick:'행을 누르면 그 방향으로 바뀝니다.',hmHz:'수평선 앙각 (지형 가림)',hmCov:'방향 커버리지',hmAB:'두 방향 비교 (A vs B)',hmHt:'최적 다이폴 높이',hmSea:'수직 안테나 해수 효과',tgtB:'비교 방향 B',better:'유리',hzLeg:'선택 방향 부채꼴에서 지형이 가리는 평균 앙각입니다. 진할수록 많이 가립니다.',covLeg:'설정에서 켠 방향 중 평지보다 나은 방향의 수입니다.',htLeg:'5/10/15/20 m 중 가장 좋은 높이와 1 dB 이내가 되는 가장 낮은 높이입니다. 밝을수록 낮은 다이폴로도 충분한 곳입니다.',seaLeg:'같은 자리에서 바다를 땅으로 바꿨을 때보다 얼마나 좋은지입니다(해수 반사와 래디얼 손실 차이).',aGP:'수직 1/4λ GP (띄워 설치)',aIL:'인버티드-L',aILs:'인버티드L',ilV:'L 수직부 m',ilH:'L 수평부 m',spots:'추천 지점',spotsT:'히트맵 상위 5개 지점 표시',pinA:'A 지점으로 고정',pinClr:'A 고정 해제',abT:'A 지점과 비교',abOut:'A 지점이 현재 지형 범위 밖이라 비교할 수 없습니다. A 근처로 이동하거나 분석 범위를 넓혀 주세요.',abCur:'현재',abDiff:'차이',abCap:'차이 = 현재 지점 − A 지점',png:'이미지 저장',pngTaint:'배경 지도를 이미지에 넣을 수 없어 음영기복으로 저장했습니다',grayCap:'주황 실선 = 내 지점 일출·일몰, 색 점선 = 상대 지역 일출·일몰(그레이라인).',tcache:'본 타일을 이 브라우저에 보관 (오프라인용)',tcClr:'보관 타일 지우기',tcN:'개 보관됨',tcCap:'지형 타일은 보관본을 먼저 쓰고, 지도 타일은 항상 서버에서 먼저 받은 뒤 연결이 없을 때만 보관본을 씁니다. 한꺼번에 미리 내려받는 기능은 없으니, 섬에 가기 전에 운용지 주변을 한 번 열어 두세요.',pr10:'10 km',pr2:'근거리 2 km',title:"치치지마 DX 사이트 분석",ldFetch:"국토지리원에서 표고 타일을 받는 중…",ldFail:"국토지리원 서버에서 표고 데이터를 받지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.",bgM:"표준지도",grpVw:"전망대·지형지물",grpCs:"해안",demEmb:"DEM: 국토지리원 표고 타일 DEM10B(실시간 수신·20 m 분석 격자)",attr:"출처: 지리원 타일(표준지도·전국 최신 사진(심리스)·표고 타일), 일본 국토지리원. 지도와 사진은 국토지리원 서버에서 실시간으로 불러와 표시하며, 이 앱에는 데이터가 들어 있지 않습니다. 음영도·히트맵 등은 표고 타일을 가공해 만들었습니다. 지점 위치는 국토지리원 주기를 참고했습니다. 이 앱은 국토지리원이 만든 것이 아닙니다. https://maps.gsi.go.jp/development/ichiran.html",jstLbl:"시각을 JST로 표시",attrMapT:"출처: 지리원 타일 (표고 타일을 가공하여 작성)",goPh:"위도, 경도 또는 그리드 (예: QL17cb)",outRange:"분석 범위(지치지마·아니지마·오토토지마 주변) 밖입니다",seaCap:"일본 국토지리원 표고 타일은 바다를 \"데이터 없음\"으로 처리하므로 보통 0 m 그대로 두면 됩니다. 낮은 해변을 바다로 보고 싶을 때만 올리세요.",tipBand:'밴드',tipRel:'신뢰도',tipSnr:'S/N',tipMuf:'MUF',tipAng:'앙각',tipHop:'홉',tipG:'송신 이득',tipK:'K 영향'},
+en:{title:'Korea DX Site Analyzer',band:'Band',pol:'Antenna',polH:'Horizontal dipole',polV:'Vertical 1/4λ (ground)',tgt:'Target',all4:'Avg of 6 regions',all:'All directions 360°',hdip:'Horizontal ant. height m',hbase:'Vertical base m',pwr:'Power W',mode:'Mode',res:'Analysis grid',opac:'Intensity',auto:'Auto scale',
 swTitle:'Space weather',swFetch:'Update from NOAA',use90:'Use 90-day mean SFI',date:'Date',rxenv:'RX noise',nq:'Quiet rural',nr:'Rural',ns:'Residential',ptTitle:'Selected point',clickHint:'click the map',tblTitle:'Terrain gain by target',thT:'Target',thAz:'Bearing',thD:'Dist',thAng:'Takeoff',thHz:'Horizon',
-tblCap:'dBi = absolute gain of the antenna at this site (ground reflection and blocking included). Δ = difference from the same antenna over flat average ground. Both are means over the takeoff band and target sector. The flat-ground value is dBi − Δ. Land reflection is damped for roughness, so flat-ground values come out 1–2 dB below NEC/EZNEC.',geoTitle:'Terrain & radiation',capHz:'Skyline (edge 0°, centre 20°)',capPat:'Elevation pattern: solid = this site / dashed = flat',capProf:'Profile toward target 0–10 km (earth-curvature corrected, blue = sea) with takeoff rays',
-whTitle:'Propagation wheels (with terrain)',flat:'Compare with flat-ground antenna',jstLbl:'Show times in JST',whCap:'Inner 160 m → outer 6 m, 00h at top. Thick line = now, black outline = selected band.',dataTitle:'Data',exp:'Export DEM',imp:'Import DEM',redl:'Re-download DEM',aboutT:'Model & limits',
+tblCap:'dBi = absolute gain of the antenna at this site (ground reflection and blocking included). Δ = difference from the same antenna over flat average ground. Both are means over the takeoff band and target sector. The flat-ground value is dBi − Δ. Land reflection is damped for roughness, so flat-ground values come out 1–2 dB below NEC/EZNEC.',geoTitle:'Terrain & radiation',capHz:'Skyline (edge 0°, centre 20°)',capPat:'Elevation pattern: solid = this site / dashed = flat',capProf:'Profile toward target (earth-curvature corrected, blue = sea) with takeoff rays',
+whTitle:'Propagation wheels (with terrain)',flat:'Compare with flat-ground antenna',jstLbl:'Show times in KST',whCap:'Inner 160 m → outer 6 m, 00h at top. Thick line = now, black outline = selected band.',dataTitle:'Data',exp:'Export DEM',imp:'Import DEM',redl:'Re-download DEM',aboutT:'Model & limits',
 legend:'Terrain gain vs flat',sel:'Selected point',elev:'Elevation',dsea:'To sea',grid:'Grid',land:'land',seaW:'on water',nowOpen:'Now: ',none:'none',best:'best',
-ldFetch:'Loading GSI elevation tiles…',ldCache:'Loading saved DEM…',ldFail:'Could not load elevation data from the GSI servers. Check your internet connection and retry.',ldRetry:'Retry',ldBuild:'Building terrain grid…',
-busy:'Analysing',swOk:'NOAA SWPC',swOff:'Offline: manual input',swCache:'last values',demGSI:'DEM: GSI DEM10B (20 m grid)',demAWS:'DEM: AWS Terrain Tiles (SRTM-based, coarse coastline)',demFile:'DEM: file',
-bg:'Base map',bgP:'Aerial photo',bgM:'Standard map',bgH:'Hillshade',myName:'Name (optional)',mySave:'Save this point',myDel:'Delete',grpPk:'Peaks',grpVw:'Lookouts & landmarks',grpCs:'Beaches',grpCp:'Capes',grpMy:'My points',goto:'— Jump to a point —',ldEmb:'Unpacking built-in DEM…',noDS:'This browser cannot unpack the built-in data. Please use a current Chrome, Safari or Edge.',demEmb:'DEM: GSI elevation tiles DEM10B (loaded live, 20 m analysis grid)',attr:'Source: GSI tiles (standard map, seamless aerial photo, elevation tiles), Geospatial Information Authority of Japan. Maps and photos are loaded live from GSI servers; no GSI data is built into this app. Hillshade and heatmaps are made by processing GSI elevation tiles. Point positions reference GSI annotations. This app is not made or endorsed by GSI. https://maps.gsi.go.jp/development/ichiran.html',
-hm:'Heatmap',hmAdv:'Terrain gain vs flat',hmVH:'Vertical vs dipole',hBetter:'◀ Dipole better',vBetter:'Vertical better ▶',tipBand:'Band',tipRel:'REL',tipSnr:'S/N',tipMuf:'MUF',tipAng:'Angle',tipHop:'Hops',tipG:'TX gain',tipK:'K effect'}};
+ldFetch:'Loading terrain tiles from AWS…',ldCache:'Loading saved DEM…',ldFail:'Could not load terrain data. Check your internet connection and retry.',ldRetry:'Retry',ldBuild:'Building terrain grid…',
+busy:'Analysing',swOk:'NOAA SWPC',swOff:'Offline: manual input',swCache:'last values',demAWS:'DEM: AWS Terrain Tiles (SRTM-based, coarse coastline)',demFile:'DEM: file',
+bg:'Base map',bgP:'Aerial photo',bgM:'OpenStreetMap',bgH:'Hillshade',myName:'Name (optional)',mySave:'Save this point',myDel:'Delete',grpPk:'Peaks',grpVw:'Capes & landmarks',grpCs:'Islands',grpCp:'Capes',grpMy:'My points',goto:'— Jump to a point —',ldEmb:'Unpacking built-in DEM…',noDS:'This browser cannot unpack the built-in data. Please use a current Chrome, Safari or Edge.',demEmb:'DEM: AWS Terrain Tiles (SRTM etc., loaded live · 30 m analysis grid)',attr:'Map: © OpenStreetMap contributors (ODbL). Terrain: AWS Terrain Tiles (Mapzen/Tilezen; SRTM courtesy of NASA/USGS, GMTED2010 USGS, ETOPO1 NOAA, and others). Maps and terrain are loaded live from their servers each time and are not built into this app. Point coordinates are approximate; peaks are snapped to the nearby terrain maximum.',
+hm:'Heatmap',hmAdv:'Terrain gain vs flat',hmVH:'Vertical vs dipole',hBetter:'◀ Dipole better',vBetter:'Vertical better ▶',attrT:'Terrain: AWS Terrain Tiles',fix:'Report a map issue',goPh:'lat, lon or grid (e.g. PM37mm)',goBtn:'Go',goBad:'Could not read that coordinate or grid',boxHint:'Tap outside the analysis area to move it there',setTitle:'Settings',sDir:'Directions shown (map wedges · wheels)',sAnt:'Antennas',txAnt:'Horizontal antenna',aDip:'Horizontal dipole',aY2:'2-el Yagi (+3.5 dB)',aY3:'3-el Yagi (+5.5 dB)',aY4:'4-el Yagi (+7 dB)',aY5:'5-el Yagi (+8 dB)',aCus:'Custom',txG:'Extra gain dB',rxG:'Far-end antenna dBi',sGnd:'Land ground',gR:'Rock / very dry',gD:'Dry ground',gA:'Average',gW:'Wet ground / rice paddy',sAng:'Takeoff angles (manual)',angAuto:'Back to automatic',angMin:'Min °',angMax:'Max °',sMap:'Map · analysis',coast:'Overlay terrain-data coastline',area:'Analysis area',sBand:'Bands shown',shareCap:'The page address keeps the selected point, band, target and polarisation, so sharing the link opens the same view.',yagiNote:'Yagi gain included',sVw:'Official map (VWorld)',vKey:'VWorld API key',vCap:'Turns on the base and aerial maps of VWorld, run by the Korean Ministry of Land (based on NGII digital maps). Get a free key at vworld.kr and register the address where you host this app (e.g. GitHub Pages) as its service URL. The key is stored only in this browser.',vBase:'VWorld base map',vSat:'VWorld aerial photo',vHyb:'VWorld hybrid',vGray:'VWorld grey map',vAttr:'© VWorld, MOLIT Korea',seaLv:'Sea-level threshold',seaCap:'Terrain at or below this height is treated as sea. Where tides are large, such as the tidal flats of the west and south coasts, 1–3 m is closer to reality. Too high a value also turns low reclaimed land and coastal plains into sea. Check it with the coastline overlay.',cb:'Caribbean',enc:'Avg EU·NA·Caribbean',wv:'Wedge size shows',wvDbi:'Absolute gain dBi',wvD:'Change vs flat ground dB',angMode:'Angle range',angStrict:'Strict (fewest hops)',angLooseL:'Loose (one more hop)',angCap:'Loose adds the higher angles of a path that takes one more hop over the same distance, so sites with a blocked low horizon look less pessimistic.',tblClick:'Tap a row to switch to that direction.',hmHz:'Horizon angle (terrain blocking)',hmCov:'Direction coverage',hmAB:'Two directions (A vs B)',hmHt:'Best dipole height',hmSea:'Seawater effect on vertical',tgtB:'Compare with B',better:'better',hzLeg:'Mean angle of the terrain horizon across the target sector. Darker means more blocked.',covLeg:'Number of directions turned on in Settings that beat flat ground.',htLeg:'Lowest of 5/10/15/20 m that comes within 1 dB of the best height. Lighter means a low dipole is enough.',seaLeg:'Gain over the same site with the sea replaced by land (seawater reflection and radial loss).',aGP:'Vertical 1/4λ GP (elevated)',aIL:'Inverted-L',aILs:'Inv-L',ilV:'L vertical m',ilH:'L horizontal m',spots:'Top spots',spotsT:'Show the top 5 heatmap spots',pinA:'Pin as point A',pinClr:'Unpin A',abT:'Compare with A',abOut:'Point A is outside the current terrain area. Move near A or enlarge the analysis area.',abCur:'Here',abDiff:'Diff',abCap:'Diff = this point − A',png:'Save image',pngTaint:'The base map could not go into the image, so it was saved with hillshade',grayCap:'Orange line = sunrise/sunset here; dashed colour line = sunrise/sunset at the far end (grey line).',tcache:'Keep viewed tiles in this browser (offline use)',tcClr:'Clear stored tiles',tcN:' stored',tcCap:'Terrain tiles use the stored copy first. Map tiles are always fetched from the server first, and the stored copy is used only when offline. There is no bulk download, so open the area around your site once before you travel.',pr10:'10 km',pr2:'Near 2 km',title:"Chichijima DX Site Analyzer",ldFetch:"Loading GSI elevation tiles…",ldFail:"Could not load elevation data from the GSI servers. Check your internet connection and retry.",bgM:"Standard map",grpVw:"Lookouts & landmarks",grpCs:"Beaches",demEmb:"DEM: GSI elevation tiles DEM10B (loaded live, 20 m analysis grid)",attr:"Source: GSI tiles (standard map, seamless aerial photo, elevation tiles), Geospatial Information Authority of Japan. Maps and photos are loaded live from GSI servers; no GSI data is built into this app. Hillshade and heatmaps are made by processing GSI elevation tiles. Point positions reference GSI annotations. This app is not made or endorsed by GSI. https://maps.gsi.go.jp/development/ichiran.html",jstLbl:"Show times in JST",attrMapT:"Source: GSI tiles (elevation tiles processed)",goPh:"lat, lon or grid (e.g. QL17cb)",outRange:"Outside the analysis area (Chichijima, Anijima, Ototojima)",seaCap:"GSI elevation tiles mark the sea as no-data, so 0 m is normally fine. Raise it only if you want low beaches treated as sea.",tipBand:'Band',tipRel:'REL',tipSnr:'S/N',tipMuf:'MUF',tipAng:'Angle',tipHop:'Hops',tipG:'TX gain',tipK:'K effect'}};
 let LG='ja';try{LG=localStorage.getItem('cdx-lang')||'ja';}catch(e){}
 const t=k=>(T[LG]&&T[LG][k])||T.ja[k]||k;
-const ABOUT={ko:`<p><b>지형</b>: 국토지리원 표고 타일 DEM10B를 열 때마다 받아 20 m 격자로 다시 나누고, 치치지마·아니지마·오토토지마 일대(약 18×21 km)를 분석합니다. 범위 밖은 바다로 봅니다. 각 칸에서 방위마다 25 km까지 단면을 떠서 지구 곡률(4/3 등가 반지름)을 넣어 수평선 앙각을 계산합니다. 하하지마(남쪽 50 km)와 무코지마 열도는 0.5° 미만이라 넣지 않았습니다.</p>
-<p><b>안테나와 지면</b>: 직접파와 지면 반사파를 더하는 2파 모델입니다. 반사점이 바다면 바닷물(εr 80, σ 5 S/m), 육지면 평균 지면(εr 13, σ 0.005)의 프레넬 계수를 편파별로 씁니다. 반사점 경사로 입사각과 반사 세기를 보정하므로, 목표 방향으로 내려가는 경사나 절벽은 수평편파의 실효 높이를 높이고, 바닷가 수직 안테나는 저각 짠물 효과와 라디얼 손실 감소를 함께 얻습니다. 가려진 방향에는 간단한 나이프에지 손실을 더합니다. HFTA나 NEC 같은 정밀 계산이 아니라 후보지를 고르는 용도입니다.</p>
-<p><b>전파</b>: VOACAP 자체가 아니라 간이 모델입니다. SFI→SSN 환산, 제어점의 foF2(일변화·겨울 이상·적도 이상·고위도 골·K/A 저하), D층 흡수, 자유공간 손실, K에 따라 커지는 오로라대 흡수, ITU-R P.372 인공 잡음으로 S/N을 구하고, MUF와 S/N의 일일 변동에서 REL을 계산합니다. 롱패스는 중간 구간을 지면 반사 없이 건너뛰는 것으로 가정합니다. Es와 대기 잡음은 고려하지 않습니다. 경향 파악용이니 운용 계획은 VOACAP으로 다시 확인하세요.</p>
-<p><b>주요 지점</b>의 좌표는 국토지리원 주기를 기준으로 했고, 산은 표고 데이터의 근처 최고점으로, 해안·곶은 가장 가까운 육지 칸으로 보정했습니다.</p>`,
-ja:`<p><b>地形</b>：国土地理院 DEM10B を 20 m グリッドに再標本化し、父島・兄島・弟島周辺（約 18×21 km）を収録。範囲外は外洋（海面）として扱います。各セルから 25 km までの断面を方位ごとに取り、地球曲率（4/3 等価半径）込みで水平線仰角を算出します。母島（南 50 km）や聟島列島の影響は 0.5° 未満のため含めていません。</p>
-<p><b>アンテナと大地</b>：直接波と大地反射波の 2 波モデル。反射点は射線が地形に当たる地点として求め、その地点が海なら海水（εr 80, σ 5 S/m）、陸なら平均大地（εr 13, σ 0.005）のフレネル係数を偏波ごとに使います。反射点の傾斜で入射角と反射の重みを補正するため、目標方向に下る斜面や崖は水平偏波の実効高を上げ、海沿いの垂直アンテナは低角の「塩水効果」とラジアル損失低減の両方が効きます。遮蔽方向は簡易ナイフエッジ損失を加算します。HFTA や NEC のような厳密計算ではなく、候補地のふるい分け用です。</p>
-<p><b>伝搬</b>：VOACAP 本体ではなく、簡易モデルです。SFI→SSN 換算、ホップ中点ごとの foF2（日変化・冬季異常・赤道異常・高緯度トラフ・K/A による低下）、D 層吸収（George–Bradley 型）、自由空間損失、オーロラ帯吸収（K に応じて拡大）、ITU-R P.372 の人工雑音で S/N を出し、MUF と S/N の日々変動から REL を計算します。Es、長距離ショートスキップ、ロングパス、空電雑音は未考慮。傾向把握用で、運用計画の最終確認は VOACAP でどうぞ。</p>
-<p><b>主要地点</b>の座標は概略で、山頂は DEM の近傍最高点へ、海岸は最寄りの陸セルへ自動補正しています。</p>`,
-en:`<p><b>Terrain</b>: GSI DEM10B resampled to a 20 m grid covering Chichijima, Anijima and Ototojima (about 18×21 km). Everything outside is treated as open sea. For every cell, profiles out to 25 km are cast per azimuth and horizon angles are computed with 4/3-earth curvature. Hahajima (50 km S) and the Mukojima group subtend under 0.5° and are not included.</p>
-<p><b>Antenna and ground</b>: a two-ray model (direct plus ground-reflected). The reflection point is where the ray meets the terrain; if that point is sea, seawater Fresnel coefficients (εr 80, σ 5 S/m) are used per polarisation, otherwise average ground (εr 13, σ 0.005). Facet slope corrects the grazing angle and reflection weight, so downslopes and cliffs toward the target raise the effective height of a horizontal antenna, and a seaside vertical gets both the low-angle saltwater benefit and lower radial loss. Blocked directions receive a simple knife-edge loss. This is a screening tool, not HFTA or NEC.</p>
-<p><b>Propagation</b>: a simplified model, not VOACAP itself. SFI→SSN conversion, foF2 at each hop midpoint (diurnal, winter anomaly, equatorial anomaly, high-latitude trough, K/A depression), George–Bradley-type D-layer absorption, free-space loss, auroral absorption growing with K, and ITU-R P.372 man-made noise give S/N; REL combines MUF and S/N day-to-day spread. Sporadic-E, long path and atmospheric noise are not modelled. Use it for trends and confirm plans with VOACAP.</p>
-<p><b>Points of interest</b> use approximate coordinates; peaks are snapped to the nearby DEM maximum and coastal spots to the nearest land cell.</p>`};
+const ABOUT={"ja": "<p><b>地形</b>：国土地理院の標高タイル DEM10B（ズーム 14）を 20 m 格子にし、父島・兄島・弟島周辺（約 18×21 km）を収録。範囲外は外洋（海面）として扱います。各セルから方位ごとに 16 km までの断面を取り、地球曲率（4/3 等価半径）込みで水平線仰角を求めます。</p><p><b>アンテナと大地</b>：直接波と大地反射波の 2 波モデル。反射点は傾いた地形面に対する鏡像法で求め、海なら海水、陸なら選んだ大地のフレネル係数をそのまま使います（2026 年 12 月、F6EPY Dominique の提案を反映）。遮蔽方向は水平線より下で簡易ペナルティを加えます。openHFTA エンジンとの比較では、一様な斜面や山頂で 0.6–2 dB 以内に一致しました。HFTA や NEC の代わりではなく候補地のふるい分け用です。</p><p><b>伝搬</b>：VOACAP 本体ではない簡易モデルです。運用計画は VOACAP で確認してください。</p><p><b>主要地点</b>は国土地理院の注記を参考に配置しています。</p>", "en": "<p><b>Terrain</b>: GSI DEM10B elevation tiles (zoom 14) on a 20 m grid, covering Chichijima, Anijima and Ototojima (about 18 × 21 km). Everything outside is treated as open sea. Profiles run 16 km in every direction from each cell, with 4/3-Earth curvature.</p><p><b>Antenna and ground</b>: a two-ray model (direct plus ground reflection). The reflection point is found by the image method on sloped terrain facets, with full seawater or ground Fresnel coefficients (suggested by Dominique, F6EPY, December 2026). Blocked directions get a simple penalty below the horizon. Against the openHFTA engine it agrees within 0.6–2 dB on uniform slopes and hilltops. Use it to screen sites, not as a replacement for HFTA or NEC.</p><p><b>Propagation</b>: a simplified model, not VOACAP itself. Check your plan with VOACAP.</p><p><b>Places</b> are positioned from GSI map annotations.</p>", "ko": "<p><b>지형</b>: 일본 국토지리원 표고 타일 DEM10B(줌 14)를 20 m 격자로 만들어 지치지마·아니지마·오토토지마 주변(약 18×21 km)을 담았습니다. 범위 밖은 먼바다(해수면)로 처리합니다. 각 셀에서 방위마다 16 km까지 단면을 보고, 지구 곡률(4/3 등가 반지름)을 반영해 수평선 앙각을 구합니다.</p><p><b>안테나와 대지</b>: 직접파와 지면 반사파의 2선 모델입니다. 반사점은 경사진 지형면에서 영상법으로 찾고, 바다면 해수, 육지면 선택한 지면의 프레넬 계수를 그대로 씁니다(2026년 12월 F6EPY Dominique의 제안 반영). 막힌 방향은 수평선 아래에서 간단한 페널티를 줍니다. openHFTA 엔진과 비교하면 균일한 경사면과 산 정상에서 0.6–2 dB 안으로 맞습니다. HFTA나 NEC를 대신하지 않으며 후보지를 고르는 용도입니다.</p><p><b>전파</b>: VOACAP 자체가 아닌 간이 모델입니다. 운용 계획은 VOACAP으로 확인하세요.</p><p><b>주요 지점</b>은 국토지리원 지도의 주기를 참고해 배치했습니다.</p>"};
 function applyLang(){document.documentElement.lang=LG;document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i);});document.querySelectorAll('[data-ph]').forEach(e=>{e.placeholder=t(e.dataset.ph);});
  $('about').innerHTML=ABOUT[LG];$('lgJA').classList.toggle('on',LG==='ja');$('lgEN').classList.toggle('on',LG==='en');$('lgKO').classList.toggle('on',LG==='ko');
- renderPoiSel();if(G){updateStatus();drawLegend();showPoint();draw();}}
+ renderPoiSel();renderAntSel();renderSettings();updAttr();if(G){updateStatus();drawLegend();showPoint();draw();}}
 $('lgJA').onclick=()=>{LG='ja';try{localStorage.setItem('cdx-lang',LG)}catch(e){}applyLang();};
 $('lgKO').onclick=()=>{LG='ko';try{localStorage.setItem('cdx-lang',LG)}catch(e){}applyLang();};
 $('lgEN').onclick=()=>{LG='en';try{localStorage.setItem('cdx-lang',LG)}catch(e){}applyLang();};
 
 /* ---------- constants ---------- */
-const BB={N:27.205,S:27.015,W:142.105,E:142.285};
-const RES=20, MLAT=110860, MLON=111320*Math.cos(27.11*D2R);
-const dLat=RES/MLAT,dLon=RES/MLON;
+let BB={N:27.205,S:27.015,W:142.105,E:142.285};const RES=20;let MLAT=110860,HALF=0,HEATH=10600;let MLON=99200,dLat=RES/MLAT,dLon=RES/MLON;
 const BANDS=[['160m',1.83],['80m',3.52],['60m',5.36],['40m',7.02],['30m',10.11],['20m',14.03],['17m',18.08],['15m',21.03],['12m',24.9],['10m',28.03],['6m',50.1]];
 const REQ={CW:24,SSB:44,FT8:15,RTTY:34};
 const TG={
@@ -304,12 +332,15 @@ const TG={
  NA:{c:'#0f766e',ref:[39.1,-94.6],cities:[[47.6,-122.33],[34.05,-118.24],[41.88,-87.63],[40.71,-74.0],[32.78,-96.8],[45.5,-73.57],[61.2,-149.9]]},
  JA:{c:'#a16207',ref:[35.68,139.69],cities:[[43.06,141.35],[38.27,140.87],[34.69,135.5],[33.59,130.4]]},
  VK:{c:'#7c3aed',ref:[-33.87,151.21],cities:[[-37.81,144.96],[-31.95,115.86],[-27.47,153.03],[-36.85,174.76],[-43.53,172.64],[-12.46,130.84]]},
+ SA:{c:'#be185d',ref:[-23.55,-46.63],cities:[[-34.6,-58.38],[-33.45,-70.67],[-12.05,-77.04],[4.71,-74.07],[10.48,-66.9],[-22.91,-43.17]]},
+ AF:{c:'#b45309',ref:[-26.2,28.05],cities:[[30.04,31.24],[-1.29,36.82],[6.52,3.38],[-33.92,18.42],[33.57,-7.59],[14.69,-17.45],[9.03,38.74]]},
  EUL:{c:'#0284c7',lp:'EU'},NAL:{c:'#65a30d',lp:'NA'}};
-const KEYS=['EU','NA','JA','VK','EUL','NAL'],SP4=['EU','NA','JA','VK'];
-const TGN={EU:'EU',NA:'NA',JA:'JA',VK:'VK/ZL',EUL:'EU LP',NAL:'NA LP'};
+const KEYS=['EU','EUL','NA','NAL','JA','VK','SA','AF'],SP4=['EU','NA','JA','VK','SA','AF'],BASEK=SP4;
+const COMBO={ALL4:SP4};const tgtKeys=g=>COMBO[g]||(g==='ALL'?SP4:[g]);
+const TGN={EU:'EU',NA:'NA',JA:'JA',VK:'VK/ZL',SA:'SA',AF:'AF',EUL:'EU LP',NAL:'NA LP'};
 const POI=[["中央山", "Chūōzan", "pk", 27.07339, 142.21874, 316], ["夜明山", "Yoakeyama", "pk", 27.08837, 142.21732, 303], ["旭山", "Asahiyama", "pk", 27.09468, 142.20784, 262], ["旭山南峰", "Asahiyama S. peak", "pk", 27.09396, 142.20965, 269], ["三日月山", "Mikazukiyama", "pk", 27.09883, 142.18806, 202], ["傘山", "Kasayama", "pk", 27.08205, 142.21591, 289], ["衝立山", "Tsuitateyama", "pk", 27.04922, 142.20905, 300], ["躑躅山", "Tsutsujiyama", "pk", 27.05607, 142.2151, 297], ["赤旗山", "Akahatayama", "pk", 27.05914, 142.22499, 260], ["初寝山", "Hatsuneyama", "pk", 27.07592, 142.22358, 224], ["吹割山", "Fukiwariyama", "pk", 27.06852, 142.21127, 263], ["時雨山", "Shigureyama", "pk", 27.06094, 142.21308, 214], ["天之浦山", "Amanoura-yama", "pk", 27.04381, 142.21429, 239], ["高山", "Takayama", "pk", 27.05102, 142.19371, 222], ["野羊山", "Yagiyama", "pk", 27.07267, 142.18301, 149], ["乳頭山", "Nyūtōzan", "pk", 27.09594, 142.20925, 230], ["飯盛山", "Iimoriyama", "pk", 27.07213, 142.18644, 82], ["鳥山", "Toriyama", "pk", 27.05517, 142.23347, 195], ["見返山", "Mikaeriyama (Anijima)", "pk", 27.11236, 142.21308, 251], ["北二子山", "Kita-futagoyama (Anijima)", "pk", 27.12355, 142.20824, 246], ["大丸山", "Ōmaruyama (Anijima)", "pk", 27.12409, 142.20158, 229], ["丸山", "Maruyama (Anijima)", "pk", 27.11272, 142.20683, 195], ["菅笠山", "Sugegasayama (Anijima)", "pk", 27.12914, 142.20077, 231], ["立神山", "Tategamiyama (Anijima)", "pk", 27.12932, 142.19048, 190], ["天海岳", "Tenkaidake (Ototojima)", "pk", 27.16143, 142.18705, 227], ["測量ヶ岳", "Sokuryōgatake (Ototojima)", "pk", 27.15746, 142.19209, 221], ["広根山", "Hironeyama (Ototojima)", "pk", 27.17875, 142.18987, 191], ["船見山", "Funamiyama (Weather Station lookout)", "vw", 27.09432, 142.18523, 150], ["中山峠", "Nakayama Pass", "vw", 27.05806, 142.1925, 93], ["千尋岩", "Chihiroiwa (Heart Rock)", "vw", 27.04453, 142.20703, 257], ["父島気象観測所", "JMA Chichijima station", "vw", 27.0927, 142.19189, 0], ["宮之浜", "Miyanohama", "cs", 27.10406, 142.1933, 1], ["釣浜", "Tsurihama", "cs", 27.10424, 142.20461, 9], ["小港海岸", "Kominato beach", "cs", 27.06167, 142.19492, 13], ["コペペ海岸", "Kopepe beach", "cs", 27.06473, 142.1927, 4], ["ブタ海岸", "Buta beach", "cs", 27.05625, 142.18846, 4], ["ジョンビーチ", "John Beach", "cs", 27.04687, 142.1824, 1], ["ジニービーチ", "Jinny Beach", "cs", 27.04543, 142.18321, 2], ["初寝浦", "Hatsuneura", "cs", 27.08151, 142.22459, 2], ["北初寝浦", "Kita-hatsuneura", "cs", 27.08566, 142.22318, 3], ["石浦", "Ishiura", "cs", 27.07935, 142.23044, 1], ["箱浜", "Hakohama", "cs", 27.07195, 142.23165, 6], ["中海岸", "Naka-kaigan", "cs", 27.05337, 142.22196, 1], ["西海岸", "Nishi-kaigan", "cs", 27.14952, 142.18442, 3], ["ワシントンビーチ", "Washington Beach", "cs", 27.10244, 142.21268, 0], ["万作浜", "Mansaku-hama", "cs", 27.11056, 142.21995, 8], ["境浦", "Sakaiura", "cs", 27.08512, 142.20763, 3], ["扇浦", "Ōgiura", "cs", 27.07303, 142.20299, 1], ["キャベツビーチ", "Cabbage Beach (Anijima)", "cs", 27.11038, 142.20461, 1], ["長崎", "Nagasaki cape", "cp", 27.10099, 142.21874, 12], ["天狗鼻", "Tengu-bana", "cp", 27.07899, 142.20218, 3], ["南崎", "Minami-saki", "cp", 27.03984, 142.18624, 1], ["巽崎", "Tatsumi-zaki", "cp", 27.03677, 142.22984, 15], ["鯨崎", "Kujira-zaki", "cp", 27.04976, 142.2369, 0], ["三ッ岩崎", "Mitsuiwa-zaki", "cp", 27.06293, 142.23286, 3], ["小港岬", "Kominato-misaki", "cp", 27.06419, 142.19108, 6], ["象鼻崎", "Zōbana-zaki", "cp", 27.06762, 142.18846, 0], ["饅頭岬", "Manjū-misaki", "cp", 27.05481, 142.18644, 18], ["亀之首", "Kamenokubi", "cp", 27.03821, 142.21127, 3], ["天ノ鼻", "Amanohana", "cp", 27.03605, 142.22156, 13], ["家内見崎", "Yanaimi-zaki (Anijima)", "cp", 27.11002, 142.23569, 12], ["吐出鼻", "Hakidashi-bana (Anijima)", "cp", 27.11074, 142.20037, 1]];
-let MY=[];try{MY=JSON.parse(localStorage.getItem('cdx-my')||'[]');}catch(e){}
-const CENTER=[27.075,142.205];
+let pending=null,keepView=null;let MY=[];try{MY=JSON.parse(localStorage.getItem('cdx-my')||'[]');}catch(e){}
+let CENTER=[27.11,142.195];
 
 /* ---------- geo helpers ---------- */
 function gc(la1,lo1,la2,lo2){const p1=la1*D2R,p2=la2*D2R,dl=(lo2-lo1)*D2R;
@@ -324,66 +355,91 @@ const ll2g=(la,lo)=>[(lo-BB.W)/dLon-0.5,(BB.N-la)/dLat-0.5];
 const g2ll=(x,y)=>[BB.N-(y+0.5)*dLat,BB.W+(x+0.5)*dLon];
 
 /* targets: sector + takeoff band */
-for(const k of SP4){const o=TG[k];const r=gc(CENTER[0],CENTER[1],o.ref[0],o.ref[1]);o.az=r.az;o.dist=r.d;
+function lowBand(D){const n=Math.max(1,Math.ceil(D/4000)),lo=Math.max(1,hopAngle(D/n,250)-1),hi=hopAngle(D/(S.angLoose?n+1:n),350)+2;return [lo,Math.max(hi,lo+3)];}
+function initTargets(){
+for(const k of BASEK){const o=TG[k];const r=gc(CENTER[0],CENTER[1],o.ref[0],o.ref[1]);o.az=r.az;o.dist=r.d;
  const bs=o.cities.concat([o.ref]).map(c=>gc(CENTER[0],CENTER[1],c[0],c[1]).az);
  const rel=bs.map(b=>((b-o.az+540)%360)-180);o.lo=o.az+Math.min(...rel);o.hi=o.az+Math.max(...rel);
- const n=Math.max(1,Math.ceil(o.dist/4000));const a1=hopAngle(o.dist/n,300),a2=hopAngle(o.dist/(n+1),300);o.band=[Math.max(1,a1-1),a2+1];}
+ o.band=lowBand(o.dist);}
 for(const k of ['EUL','NAL']){const o=TG[k],b=TG[o.lp];o.ref=b.ref;o.cities=b.cities;o.az=(b.az+180)%360;o.lo=b.lo+180;o.hi=b.hi+180;o.dist=40030-b.dist;
- const n=Math.ceil(o.dist/4000);const a1=hopAngle(o.dist/n,300),a2=hopAngle(o.dist/(n+1),300);o.band=[Math.max(1,a1-1),a2+1];}
+ o.band=lowBand(o.dist);}
+for(const k of KEYS){const o=TG[k];o.auto=o.band.slice();const v=(S.bandOv||{})[k];if(v&&v[1]>v[0]&&v[0]>=0)o.band=v.slice();}
+}
+function setBox(){CENTER=[27.11,142.195];const f=27.11*D2R;MLAT=111132.95-559.82*Math.cos(2*f)+1.175*Math.cos(4*f);MLON=111412.84*Math.cos(f)-93.5*Math.cos(3*f);dLat=RES/MLAT;dLon=RES/MLON;initTargets();}
 function dest(la,lo,brg,dk){const d=dk/6371,p1=la*D2R,b=brg*D2R;const p2=Math.asin(Math.sin(p1)*Math.cos(d)+Math.cos(p1)*Math.sin(d)*Math.cos(b));
  const l2=lo*D2R+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(p1),Math.cos(d)-Math.sin(p1)*Math.sin(p2));return [p2/D2R,((l2/D2R+540)%360)-180];}
 
 /* ---------- state ---------- */
 let G=null,demSrc='',view={cx:0,cy:0,s:1},base=null,heat=null,heatVals=null,heatScale=[-3,6],sel=null,cellsByStride={};
-const S={band:5,pol:'H',tgt:'EU',hant:10,base:1,pwr:50,mode:'CW',stride:2,opac:70,auto:true,bg:'std',hm:'adv'};
-try{Object.assign(S,JSON.parse(localStorage.getItem('cdx-set')||'{}'));}catch(e){}
-if(!S.bgSet)S.bg='std';
-$('band').innerHTML=BANDS.map((b,i)=>`<option value="${i}">${b[0]} (${b[1]} MHz)</option>`).join('');
-for(const k of ['band','pol','tgt','hant','base','pwr','mode','stride','opac'])$(k).value=S[k];$('bgl').value=S.bg;$('hm').value=S.hm||'adv';$('auto').checked=S.auto;
+const S={band:5,pol:'H',tgt:'EU',hant:10,base:1,pwr:50,mode:'CW',stride:3,opac:70,auto:true,bg:'std',hm:'adv',show:{EU:1,EUL:1,NA:1,NAL:1,JA:1,VK:1,SA:0,AF:0},ant:'0',txg:0,rxg:2,gnd:'A',bandOv:{},angLoose:0,wv:'dbi',vt:'q',ilv:8,ilh:5,tgtB:'NA',pr:10,spots:1,tcache:1,coast:false,area:18,seaLv:0,bands:[1,1,1,1,1,1,1,1,1,1,1]};
+try{Object.assign(S,JSON.parse(localStorage.getItem('cdx-set2')||'{}'));}catch(e){}
+if(!['std','photo','hill'].includes(S.bg))S.bg='std';
+function renderBandSel(){const vb=VB();if(!vb.includes(S.band))S.band=vb.includes(5)?5:vb[0];$('band').innerHTML=vb.map(i=>`<option value="${i}">${BANDS[i][0]} (${BANDS[i][1]} MHz)</option>`).join('');$('band').value=S.band;}
+S.show=Object.assign({EU:1,EUL:1,NA:1,NAL:1,JA:1,VK:1,SA:0,AF:0},S.show||{});if(!Array.isArray(S.bands)||S.bands.length!==11)S.bands=[1,1,1,1,1,1,1,1,1,1,1];readHash();renderBandSel();
+for(const k of ['band','tgt','hant','base','pwr','mode','stride','opac'])$(k).value=S[k];$('hm').value=S.hm||'adv';$('auto').checked=S.auto;
 const today=new Date();$('date').value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-function saveS(){try{localStorage.setItem('cdx-set',JSON.stringify(S));}catch(e){}}
+function readHash(){const h=decodeURIComponent((location.hash||'').slice(1));if(!h)return;const a=h.split(',');const la=+a[0],lo=+a[1];
+ if(isFinite(la)&&isFinite(lo)&&la<BB.N&&la>BB.S&&lo>BB.W&&lo<BB.E){pending={lat:la,lon:lo,poi:null};}
+ if(a[2]){const bi=BANDS.findIndex(b=>b[0]===a[2]);if(bi>=0){S.band=bi;S.bands[bi]=1;}}if(a[3]&&(TG[a[3]]||a[3]==='ALL'||COMBO[a[3]]))S.tgt=a[3];if(a[4]==='H'||a[4]==='V'||a[4]==='L')S.pol=a[4];}
+function writeHash(){if(!G||!sel)return;const [la,lo]=g2ll(sel.x,sel.y);const h=`#${la.toFixed(5)},${lo.toFixed(5)},${BANDS[S.band][0]},${S.tgt},${S.pol}`;try{history.replaceState(null,'',h);}catch(e){}}
+function saveS(){try{localStorage.setItem('cdx-set2',JSON.stringify(S));}catch(e){}}
 
 /* ---------- live GSI tiles (loaded from GSI servers in real time; nothing embedded) ---------- */
 const GSI='https://cyberjapandata.gsi.go.jp/xyz/';
 function ld(text,p){$('loading').style.display='flex';$('ldText').textContent=text;$('ldBar').style.width=((p||0)*100)+'%';$('ldBtns').innerHTML='';}
 const lx=(lo,z)=>(lo+180)/360*2**z,ly=(la,z)=>(1-Math.asinh(Math.tan(la*D2R))/Math.PI)/2*2**z;
 const tlon=(x,z)=>x/2**z*360-180,tlat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))/D2R;
-async function loadDEM(){
+let loadTok=0;
+async function loadDEM(){const tok=++loadTok;killW();spots=[];
  const z=14,x0=Math.floor(lx(BB.W,z)),x1=Math.floor(lx(BB.E,z)),y0=Math.floor(ly(BB.N,z)),y1=Math.floor(ly(BB.S,z));
  const nx=x1-x0+1,ny=y1-y0+1,MW=nx*256,MH=ny*256,mos=new Float32Array(MW*MH).fill(NaN);
  const cv=document.createElement('canvas');cv.width=cv.height=256;const cx=cv.getContext('2d',{willReadFrequently:true});
  const jobs=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)jobs.push([x,y]);
  let done=0,fails=0,qi=0;ld(t('ldFetch'),0);
- async function one(x,y){let r;try{r=await fetch(`${GSI}dem_png/${z}/${x}/${y}.png`);}catch(e){fails++;return;}
+ async function one(x,y){let r;try{r=await cfetch(`${GSI}dem_png/${z}/${x}/${y}.png`,false);}catch(e){fails++;return;}
   if(!r.ok){if(r.status!==404)fails++;return;}
   const bmp=await createImageBitmap(await r.blob());cx.clearRect(0,0,256,256);cx.drawImage(bmp,0,0);const d=cx.getImageData(0,0,256,256).data;const ox=(x-x0)*256,oy=(y-y0)*256;
   for(let j=0;j<256;j++)for(let i=0;i<256;i++){const p=(j*256+i)*4,v=d[p]*65536+d[p+1]*256+d[p+2];mos[(oy+j)*MW+ox+i]=v===8388608?NaN:(v<8388608?v*0.01:(v-16777216)*0.01);}}
  await Promise.all(Array.from({length:6},async()=>{while(qi<jobs.length){const [x,y]=jobs[qi++];await one(x,y);done++;ld(t('ldFetch')+` ${done}/${jobs.length}`,done/jobs.length);}}));
  if(fails>jobs.length*0.3){ld(t('ldFail'),0);const e=document.createElement('button');e.textContent=t('ldRetry');e.onclick=loadDEM;$('ldBtns').appendChild(e);return;}
- const W=Math.round((BB.E-BB.W)/dLon),H=Math.round((BB.N-BB.S)/dLat),elev=new Float32Array(W*H),sea=new Uint8Array(W*H);
+ if(tok!==loadTok)return;
+ const W=Math.round((BB.E-BB.W)/dLon),H=Math.round((BB.N-BB.S)/dLat),raw=new Float32Array(W*H);
  for(let iy=0;iy<H;iy++){const py=Math.floor((ly(BB.N-(iy+0.5)*dLat,z)-y0)*256);
   for(let ix=0;ix<W;ix++){const px=Math.floor((lx(BB.W+(ix+0.5)*dLon,z)-x0)*256);const h=(px>=0&&py>=0&&px<MW&&py<MH)?mos[py*MW+px]:NaN;const i=iy*W+ix;
-   if(isNaN(h))sea[i]=1;else elev[i]=Math.max(0,h);}}
- setDEM({W,H,elev,sea,src:'live'});
+   raw[i]=isNaN(h)?NaN:Math.max(0.01,h);}}
+ setDEM({W,H,raw,src:'live'});
 }
 const TC=new Map(),TMAX={std:18,photo:18};
+const VW={vBase:['Base','png'],vSat:['Satellite','jpeg'],vHyb:['Hybrid','png'],vGray:['white','png']};
 function tileImg(layer,z,x,y,want){const k=layer+z+'/'+x+'/'+y;let im=TC.get(k);
- if(!im&&want){im=new Image();im.onload=()=>{im.ok=1;draw();};im.onerror=()=>{im.bad=1;};im.src=`${GSI}${layer==='photo'?'seamlessphoto':'std'}/${z}/${x}/${y}.${layer==='photo'?'jpg':'png'}`;TC.set(k,im);
-  if(TC.size>500){const f=TC.keys().next().value;TC.delete(f);}}
+ if(!im&&want){im=new Image();im.onload=()=>{im.ok=1;draw();};im.onerror=()=>{im.bad=1;};const url=`${GSI}${layer==='photo'?'seamlessphoto':'std'}/${z}/${x}/${y}.${layer==='photo'?'jpg':'png'}`;
+  cfetch(url,true).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{im.src=URL.createObjectURL(b);}).catch(()=>{im.src=url;});TC.set(k,im);
+  if(TC.size>500){const f=TC.keys().next().value,o=TC.get(f);if(o&&o.src&&o.src.startsWith('blob:'))URL.revokeObjectURL(o.src);TC.delete(f);}}
  else if(im){TC.delete(k);TC.set(k,im);}return im;}
 function drawTiles(layer,W,H){
- const mpp=RES/view.s,dp=window.devicePixelRatio||1;let z=Math.ceil(Math.log2(156543.03*Math.cos(27.1*D2R)*dp/(mpp*1.3)));z=Math.max(11,Math.min(TMAX[layer],z));
+ const mpp=RES/view.s,dp=window.devicePixelRatio||1;let z=Math.ceil(Math.log2(156543.03*Math.cos(CENTER[0]*D2R)*dp/(mpp*1.3)));z=Math.max(11,Math.min(TMAX[layer],z));
  const [g0x,g0y]=s2g(0,0),[g1x,g1y]=s2g(W,H),[la0,lo0]=g2ll(g0x,g0y),[la1,lo1]=g2ll(g1x,g1y);
  for(const zz of [z-2,z]){if(zz<2)continue;const xa=Math.floor(lx(lo0,zz)),xb=Math.floor(lx(lo1,zz)),ya=Math.floor(ly(la0,zz)),yb=Math.floor(ly(la1,zz));
   if((xb-xa+1)*(yb-ya+1)>220)continue;
   for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const im=tileImg(layer,zz,x,y,true);if(!im||!im.ok)continue;
    const [ax,ay]=g2s(...ll2g(tlat(y,zz),tlon(x,zz))),[bx,by]=g2s(...ll2g(tlat(y+1,zz),tlon(x+1,zz)));mx.drawImage(im,ax,ay,bx-ax+0.5,by-ay+0.5);}}
 }
-function setDEM(d){
- G={W:d.W,H:d.H,elev:d.elev,sea:d.sea,mx:RES,my:RES};G.dsea=distSea(G.W,G.H,G.sea);demSrc=d.src;cellsByStride={};
- for(const p of POI){const g=ll2g(p[3],p[4]);p.gx=Math.round(g[0]);p.gy=Math.round(g[1]);}
- buildBase();fit();$('loading').style.display='none';updateStatus();
- if(!sel){const p=POI[0];sel={x:p.gx,y:p.gy,poi:p};}
+keepView=null;
+function inHeat(x,y){return !!G&&x>=0&&y>=0&&x<G.W&&y<G.H;}
+function goTo(lat,lon,poi){if(G){const g=ll2g(lat,lon);if(inHeat(g[0],g[1])){sel={x:Math.round(poi?poi.gx:g[0]),y:Math.round(poi?poi.gy:g[1]),poi:poi||null};view.cx=sel.x;view.cy=sel.y;if(view.s<1.5)view.s=1.5;showPoint();draw();return;}}
+ $('busy').style.display='block';$('busy').textContent=t('outRange');setTimeout(()=>{$('busy').style.display='none';},3000);}
+function seaSplit(raw,th){const n=raw.length,elev=new Float32Array(n),sea=new Uint8Array(n);for(let i=0;i<n;i++){const h=raw[i];if(!(h>th))sea[i]=1;else elev[i]=h;}return {elev,sea};}
+function setDEM(d){const sp=seaSplit(d.raw,+S.seaLv||0);
+ G={W:d.W,H:d.H,raw:d.raw,elev:sp.elev,sea:sp.sea,mx:RES,my:RES};G.dsea=distSea(G.W,G.H,G.sea);demSrc=d.src;cellsByStride={};
+ for(const p of POI){const g=ll2g(p[3],p[4]);p.gx=Math.round(g[0]);p.gy=Math.round(g[1]);p.e=null;
+  if(p.gx>=0&&p.gy>=0&&p.gx<G.W&&p.gy<G.H){const R=3;let best=null;
+   for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const X=p.gx+i,Y=p.gy+j;if(X<0||Y<0||X>=G.W||Y>=G.H)continue;const k=Y*G.W+X;if(G.sea[k])continue;const dd=Math.hypot(i,j);if(dd>R)continue;
+    const sc=p[2]==='pk'?G.elev[k]-0.05*dd*RES:-dd;if(!best||sc>best[0])best=[sc,X,Y];}
+   if(best){p.gx=best[1];p.gy=best[2];p.e=Math.round(G.elev[p.gy*G.W+p.gx]);}}}
+ buildBase();$('loading').style.display='none';updateStatus();
+ if(keepView){const g=ll2g(keepView[0],keepView[1]);view.cx=g[0];view.cy=g[1];draw();keepView=null;}else fit();
+ if(pending){const g=ll2g(pending.lat,pending.lon);sel={x:Math.round(g[0]),y:Math.round(g[1]),poi:pending.poi||null};if(sel.poi){sel.x=sel.poi.gx;sel.y=sel.poi.gy;}pending=null;}
+ else{const p=POI[0];sel={x:p.gx,y:p.gy,poi:p};}
  renderPoiSel();runHeat();showPoint();
 }
 function updateStatus(){let n=0;for(let i=0;i<G.sea.length;i++)if(!G.sea[i])n++;$('demStatus').textContent=t('demEmb')+` · ${G.W}×${G.H} · ${(n*RES*RES/1e6).toFixed(1)} km²`;}
@@ -403,64 +459,120 @@ function buildBase(){const {W,H,elev,sea}=G;base=document.createElement('canvas'
   const e=k=>sea[k]?0:elev[k];const xl=x>0?i-1:i,xr=x<W-1?i+1:i,yu=y>0?i-W:i,yd=y<H-1?i+W:i;
   const gx=(e(xr)-e(xl))/(2*RES),gy=(e(yd)-e(yu))/(2*RES);const nz=1/Math.hypot(gx,gy,1);
   let sh=(-gx*nz*lxv*-1+gy*nz*lyv*-1)*0+((-gx*lxv)+(-gy*-lyv)+lz)*nz;sh=Math.max(0.35,Math.min(1.15,0.55+sh*0.6));
-  const tE=Math.min(1,elev[i]/320);const r=206-tE*56,g=214-tE*70,b=184-tE*84;
+  const tE=Math.min(1,elev[i]/1200);const r=206-tE*56,g=214-tE*70,b=184-tE*84;
   d[p]=Math.min(255,r*sh);d[p+1]=Math.min(255,g*sh);d[p+2]=Math.min(255,b*sh);d[p+3]=255;}
  c.putImageData(im,0,0);
- heat=document.createElement('canvas');heat.width=W;heat.height=H;}
+ heat=document.createElement('canvas');heat.width=W;heat.height=H;
+ coastC=document.createElement('canvas');coastC.width=W;coastC.height=H;const cc=coastC.getContext('2d'),ci=cc.createImageData(W,H),cd=ci.data;
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(sea[i])continue;if(sea[i-1]||sea[i+1]||sea[i-W]||sea[i+W]){const p=i*4;cd[p]=225;cd[p+1]=29;cd[p+2]=72;cd[p+3]=255;}}
+ cc.putImageData(ci,0,0);}
+let coastC=null;
 
 /* ---------- heat analysis ---------- */
+const GND={R:[3,0.0001],D:[15,0.001],A:[13,0.005],W:[30,0.01]};
+function setGround(){const g=GND[S.gnd]||GND.A;GER=g[0];GSG=g[1];}
+function txExtra(pol){return pol==='H'&&S.pol==='H'?(S.ant==='c'?(+S.txg||0):(+S.ant||0)):0;}
+function VB(){const v=[];S.bands.forEach((b,i)=>{if(b)v.push(i);});return v.length?v:[5];}
 function curF(){return BANDS[S.band][1];}
 function angSamples(b,n){const a=[];for(let i=0;i<n;i++)a.push(b[0]+(b[1]-b[0])*(n===1?0.5:i/(n-1)));return a;}
-function groupFor(key,f,pol,h){
- if(key==='ALL'){const az=[];for(let a=0;a<360;a+=10)az.push({az:a,w:1});const an=[3,6,9,12,15];return {az,angles:an,ref:an.map(x=>refGain(x,f,pol,h))};}
+function groupFor(key,f,j){
+ if(key==='ALL'){const az=[];for(let a=0;a<360;a+=10)az.push({az:a,w:1});const an=[3,6,9,12,15];return {az,angles:an,ref:an.map(x=>refAnt(x,f,j))};}
  const o=TG[key],az=[];for(let a=o.lo;a<=o.hi+0.01;a+=5)az.push({az:(a+360)%360,w:1});az.push({az:o.az,w:2});
- const an=angSamples(o.band,5);return {az,angles:an,ref:an.map(x=>refGain(x,f,pol,h))};}
-function makeJob(tgt,pol,f){const h=pol==='H'?S.hant:S.base;const keys=tgt==='ALL4'?SP4:[tgt];return {f,pol,hant:S.hant,base:S.base,groups:keys.map(k=>groupFor(k,f,pol,h))};}
-let worker=null,jobId=0;
-function getCells(st){if(cellsByStride[st])return cellsByStride[st];const a=[];for(let y=0;y<G.H;y+=st)for(let x=0;x<G.W;x+=st){const i=y*G.W+x;if(!G.sea[i])a.push(i);}return cellsByStride[st]=Int32Array.from(a);}
-function runHeat(){if(!G)return;if(worker)worker.terminate();
- worker=new Worker(URL.createObjectURL(new Blob([WSRC],{type:'text/javascript'})));
- worker.postMessage({type:'init',G:{W:G.W,H:G.H,elev:G.elev,sea:G.sea,dsea:G.dsea,mx:G.mx,my:G.my}});
- const id=++jobId,cells=getCells(S.stride),cmp=S.hm==='vh',z0=j=>{j.groups.forEach(g=>g.ref=g.ref.map(()=>0));return j;};
- const job=cmp?z0(makeJob(S.tgt,'H',curF())):makeJob(S.tgt,S.pol,curF()),job2=cmp?z0(makeJob(S.tgt,'V',curF())):null;
+ const an=angSamples(o.band,5);return {az,angles:an,ref:an.map(x=>refAnt(x,f,j))};}
+function antJob(pol,f,ov){const j=Object.assign({f,pol,hant:S.hant,base:S.base,vt:S.vt||'q',lv:+S.ilv||8,lh:+S.ilh||5},ov||{});if(pol==='L')j.il=ilParts(j,f);return j;}
+function makeJob(tgt,pol,f,ov){const j=antJob(pol,f,ov);j.er=GER;j.sg=GSG;j.groups=(COMBO[tgt]||[tgt]).map(k=>groupFor(k,f,j));return j;}
+function vPol(){return S.pol==='H'?'V':S.pol;}
+const HTS=[5,10,15,20],HTC=[[250,204,21],[249,115,22],[220,38,38],[109,40,217]];
+const TGNx=g=>g==='ALL4'?t('all4'):g==='ALL'?t('all'):TGN[g];
+function vShort(p){p=p||vPol();return p==='L'?t('aILs'):S.vt==='e'?'GP':'V';}
+function heatSpec(){const f=curF(),z0=j=>{j.groups.forEach(g=>g.ref=g.ref.map(()=>0));return j;};
+ switch(S.hm){
+  case 'vh':return {kind:'vh',jobs:[z0(makeJob(S.tgt,'H',f)),z0(makeJob(S.tgt,vPol(),f))]};
+  case 'ab':return {kind:'ab',jobs:[makeJob(S.tgt,S.pol,f),makeJob(S.tgtB||'NA',S.pol,f)]};
+  case 'hz':return {kind:'hz',jobs:[makeJob(S.tgt,S.pol,f)]};
+  case 'cov':{let ks=KEYS.filter(q=>S.show[q]);if(!ks.length)ks=SP4;return {kind:'cov',n:ks.length,jobs:ks.map(q=>makeJob(q,S.pol,f))};}
+  case 'ht':return {kind:'ht',jobs:HTS.map(h=>z0(makeJob(S.tgt,'H',f,{hant:h})))};
+  case 'sea':{const b=z0(makeJob(S.tgt,vPol(),f));b.nosea=1;return {kind:'sea',jobs:[z0(makeJob(S.tgt,vPol(),f)),b]};}
+  default:return {kind:'adv',jobs:[makeJob(S.tgt,S.pol,f)]};}}
+let workers=[],jobId=0,WURL=null,spots=[];
+function killW(){for(const w of workers)w.terminate();workers=[];}
+function nW(){const h=navigator.hardwareConcurrency||2;return Math.max(1,Math.min(window.innerWidth<700?2:4,h-1));}
+function getCells(st){if(cellsByStride[st])return cellsByStride[st];const a=[];const c=ll2g(CENTER[0],CENTER[1]),h=HEATH/RES,ya=Math.max(0,Math.floor(c[1]-h)),yb=Math.min(G.H,Math.ceil(c[1]+h)),xa=Math.max(0,Math.floor(c[0]-h)),xb=Math.min(G.W,Math.ceil(c[0]+h));for(let y=ya;y<yb;y+=st)for(let x=xa;x<xb;x+=st){const i=y*G.W+x;if(!G.sea[i])a.push(i);}return cellsByStride[st]=Int32Array.from(a);}
+function runHeat(){if(!G)return;killW();if(!WURL)WURL=URL.createObjectURL(new Blob([WSRC],{type:'text/javascript'}));
+ const id=++jobId,cells=getCells(S.stride),spec=heatSpec();spec.er=GER;spec.sg=GSG;
+ const N=Math.min(nW(),Math.max(1,Math.ceil(cells.length/1500))),sz=Math.ceil(cells.length/N),out=new Float32Array(cells.length),prog=new Array(N).fill(0);let left=N;
  $('busy').style.display='block';$('busy').textContent=t('busy')+' 0%';
- worker.onmessage=e=>{const m=e.data;if(m.id!==id)return;if(m.type==='prog'){$('busy').textContent=t('busy')+' '+Math.round(m.p*100)+'%';return;}
-  heatVals={cells,v:m.out,st:S.stride,cmp};paintHeat();$('busy').style.display='none';};
- worker.postMessage({type:'run',id,cells,job,job2});}
+ for(let w=0;w<N;w++){const a=w*sz,sub=cells.slice(a,Math.min(cells.length,a+sz)),wk=new Worker(WURL);workers.push(wk);
+  wk.postMessage({type:'init',G:{W:G.W,H:G.H,elev:G.elev,sea:G.sea,dsea:G.dsea,mx:G.mx,my:G.my}});
+  wk.onmessage=e=>{const m=e.data;if(m.id!==id)return;
+   if(m.type==='prog'){prog[w]=m.n;$('busy').textContent=t('busy')+' '+Math.round(prog.reduce((p,q)=>p+q,0)/cells.length*100)+'%';return;}
+   out.set(m.out,a);wk.terminate();if(--left===0){workers=[];heatVals={cells,v:out,st:S.stride,kind:spec.kind,n:spec.n};findSpots();paintHeat();showSpots();$('busy').style.display='none';}};
+  wk.postMessage({type:'run',id,cells:sub,spec});}}
 function ramp(t){const st=[[0,[241,243,241,0]],[0.2,[253,230,138,.45]],[0.5,[249,115,22,.7]],[0.78,[190,18,60,.85]],[1,[76,5,25,.95]]];
  t=Math.max(0,Math.min(1,t));for(let i=1;i<st.length;i++)if(t<=st[i][0]){const a=st[i-1],b=st[i],u=(t-a[0])/(b[0]-a[0]);return a[1].map((v,j)=>v+(b[1][j]-v)*u);}return st[4][1];}
+function rampHz(t){const st=[[0,[245,240,230,0]],[0.25,[222,203,160,.5]],[0.6,[160,110,55,.75]],[1,[60,35,12,.93]]];
+ t=Math.max(0,Math.min(1,t));for(let i=1;i<st.length;i++)if(t<=st[i][0]){const a=st[i-1],b=st[i],u=(t-a[0])/(b[0]-a[0]);return a[1].map((v,j)=>v+(b[1][j]-v)*u);}return st[3][1];}
 function ramp2(t){t=Math.max(-1,Math.min(1,t));const a=Math.abs(t),c=t>0?[29,78,216]:[200,30,40];return [255+(c[0]-255)*Math.min(1,a*1.2),255+(c[1]-255)*Math.min(1,a*1.2),255+(c[2]-255)*Math.min(1,a*1.2),a<0.08?0:0.25+0.65*a];}
-function paintHeat(){if(!heatVals)return;const {cells,v,st,cmp}=heatVals;let lo=-3,hi=6;
- if(cmp){const s=Array.from(v).map(Math.abs).sort((a,b)=>a-b);let m=S.auto?s[Math.floor(s.length*0.85)]:8;m=Math.max(2,Math.min(8,m));lo=-m;hi=m;}
- else
- if(S.auto){const s=Array.from(v).sort((a,b)=>a-b);lo=s[Math.floor(s.length*0.10)];hi=s[Math.floor(s.length*0.98)];lo=Math.max(lo,hi-12);if(hi-lo<3){const m=(hi+lo)/2;lo=m-1.5;hi=m+1.5;}}
- heatScale=[lo,hi];const c=heat.getContext('2d'),im=c.createImageData(G.W,G.H),d=im.data;
- for(let n=0;n<cells.length;n++){const i=cells[n],x0=i%G.W,y0=(i/G.W)|0;const col=cmp?ramp2(v[n]/hi):ramp((v[n]-lo)/(hi-lo));
-  const of=Math.floor(st/2);for(let y=Math.max(0,y0-of);y<Math.min(G.H,y0-of+st);y++)for(let x=Math.max(0,x0-of);x<Math.min(G.W,x0-of+st);x++){const k=y*G.W+x;if(G.sea[k])continue;const p=k*4;d[p]=col[0];d[p+1]=col[1];d[p+2]=col[2];d[p+3]=col[3]*255;}}
+function heatBounds(){const c=ll2g(CENTER[0],CENTER[1]),h=HEATH/RES;return {xa:Math.max(0,Math.floor(c[0]-h)),xb:Math.min(G.W,Math.ceil(c[0]+h)),ya:Math.max(0,Math.floor(c[1]-h)),yb:Math.min(G.H,Math.ceil(c[1]+h))};}
+function heatColor(kind,val,lo,hi){
+ if(kind==='vh'||kind==='ab')return ramp2(val/hi);
+ if(kind==='hz')return rampHz((val-lo)/(hi-lo));
+ if(kind==='ht'){const c=HTC[Math.max(0,Math.min(3,Math.round(val)))];return [c[0],c[1],c[2],.62];}
+ if(kind==='cov')return ramp(Math.floor(val)/hi);
+ return ramp((val-lo)/(hi-lo));}
+function paintHeat(){if(!heatVals)return;const {cells,v,st,kind}=heatVals;let lo=-3,hi=6;const pct=(a,p)=>a[Math.min(a.length-1,Math.floor(a.length*p))];
+ if(kind==='vh'||kind==='ab'){const s=Float32Array.from(v,Math.abs).sort();let m=S.auto?pct(s,0.85):8;m=Math.max(2,Math.min(8,m));lo=-m;hi=m;}
+ else if(kind==='hz'){const s=Float32Array.from(v).sort();lo=0;hi=S.auto?Math.max(3,Math.min(20,pct(s,0.98))):10;}
+ else if(kind==='sea'){const s=Float32Array.from(v).sort();lo=0;hi=S.auto?Math.max(1,pct(s,0.98)):6;}
+ else if(kind==='cov'){lo=0;hi=Math.max(1,heatVals.n);}
+ else if(kind==='ht'){lo=0;hi=3;}
+ else if(S.auto){const s=Float32Array.from(v).sort();lo=pct(s,0.10);hi=pct(s,0.98);lo=Math.max(lo,hi-12);if(hi-lo<3){const m=(hi+lo)/2;lo=m-1.5;hi=m+1.5;}}
+ heatScale=[lo,hi];const disc=kind==='ht'||kind==='cov',c=heat.getContext('2d'),im=c.createImageData(G.W,G.H),d=im.data;
+ const B=heatBounds(),nx=Math.ceil((B.xb-B.xa)/st)+1,ny=Math.ceil((B.yb-B.ya)/st)+1,L=new Float32Array(nx*ny).fill(NaN);
+ for(let n=0;n<cells.length;n++){const i=cells[n],x=i%G.W,y=(i/G.W)|0;L[((y-B.ya)/st|0)*nx+((x-B.xa)/st|0)]=v[n];}
+ const at=(a,b)=>(a>=0&&b>=0&&a<nx&&b<ny)?L[b*nx+a]:NaN;
+ for(let y=B.ya;y<B.yb;y++)for(let x=B.xa;x<B.xb;x++){const k=y*G.W+x;if(G.sea[k])continue;
+  const fx=(x-B.xa)/st,fy=(y-B.ya)/st,i0=Math.floor(fx),j0=Math.floor(fy),u=fx-i0,w=fy-j0;let sum=0,ws=0;
+  if(disc){const q=at(Math.round(fx),Math.round(fy));if(q===q){sum=q;ws=1;}}
+  else for(const [di,dj,wt] of [[0,0,(1-u)*(1-w)],[1,0,u*(1-w)],[0,1,(1-u)*w],[1,1,u*w]]){const q=at(i0+di,j0+dj);if(q===q&&wt>0){sum+=q*wt;ws+=wt;}}
+  if(ws<1e-6){let best=null,bd=9;for(let r=1;r<=2&&best===null;r++)for(let dj=-r;dj<=r+1;dj++)for(let di=-r;di<=r+1;di++){const q=at(i0+di,j0+dj);if(q===q){const dd=Math.hypot(di-u,dj-w);if(dd<bd){bd=dd;best=q;}}}if(best===null)continue;sum=best;ws=1;}
+  const col=heatColor(kind,sum/ws,lo,hi),p=k*4;d[p]=col[0];d[p+1]=col[1];d[p+2]=col[2];d[p+3]=col[3]*255;}
  c.putImageData(im,0,0);drawLegend();draw();}
-function drawLegend(){const [lo,hi]=heatScale;const tg=S.tgt==='ALL4'?t('all4'):S.tgt==='ALL'?t('all'):TGN[S.tgt];
- if(heatVals&&heatVals.cmp){const g=[-1,-.5,0,.5,1].map(u=>{const c=ramp2(u);return `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${Math.max(.08,c[3])}) ${(u+1)*50}%`;}).join(',');
-  $('legend').innerHTML=`<b>${t('hmVH')}</b> · ${BANDS[S.band][0]} · ${tg}<div class="gb" style="background:linear-gradient(90deg,${g})"></div><div class="lb"><span style="color:#b91c1c">${t('hBetter')} ${hi.toFixed(1)} dB</span><span>0</span><span style="color:#1d4ed8">${t('vBetter')} ${hi.toFixed(1)} dB</span></div>`;return;}
- const g=[0,.25,.5,.75,1].map(u=>{const c=ramp(u);return `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${Math.max(.08,c[3])}) ${u*100}%`;}).join(',');
- $('legend').innerHTML=`<b>${t('legend')}</b> · ${BANDS[S.band][0]} · ${S.pol==='H'?t('polH'):t('polV')} · ${tg}<div class="gb" style="background:linear-gradient(90deg,${g})"></div><div class="lb"><span>${lo.toFixed(1)} dB</span><span>${((lo+hi)/2).toFixed(1)}</span><span>${hi.toFixed(1)} dB</span></div>`;}
-
+function sw5(cols,labs){return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${cols.map((c,i)=>`<span style="display:flex;align-items:center;gap:3px"><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${c}"></i>${labs[i]}</span>`).join('')}</div>`;}
+function gradBar(fn,a,b){const g=[0,.25,.5,.75,1].map(u=>{const c=fn(a+(b-a)*u);return `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${Math.max(.08,c[3])}) ${u*100}%`;}).join(',');return `<div class="gb" style="background:linear-gradient(90deg,${g})"></div>`;}
+function drawLegend(){const [lo,hi]=heatScale,kind=heatVals?heatVals.kind:'adv',tg=TGNx(S.tgt),bd=BANDS[S.band][0];let h='';
+ if(kind==='vh')h=`<b>${t('hmVH')}</b> · ${bd} · ${tg}${gradBar(ramp2,-1,1)}<div class="lb"><span style="color:#b91c1c">${t('hBetter')} ${hi.toFixed(1)} dB</span><span>0</span><span style="color:#1d4ed8">${vShort()} ${t('better')} ▶ ${hi.toFixed(1)} dB</span></div>`;
+ else if(kind==='ab')h=`<b>${t('hmAB')}</b> · ${bd} · ${antLabel()}${gradBar(ramp2,-1,1)}<div class="lb"><span style="color:#b91c1c">◀ ${TGNx(S.tgtB||'NA')} ${t('better')} ${hi.toFixed(1)} dB</span><span>0</span><span style="color:#1d4ed8">${tg} ${t('better')} ▶</span></div>`;
+ else if(kind==='hz')h=`<b>${t('hmHz')}</b> · ${tg}${gradBar(rampHz,0,1)}<div class="lb"><span>${lo.toFixed(0)}°</span><span>${((lo+hi)/2).toFixed(1)}°</span><span>${hi.toFixed(1)}°</span></div><div class="cap">${t('hzLeg')}</div>`;
+ else if(kind==='cov'){const n=heatVals.n,ls=[],cs=[];for(let i=0;i<=n;i++){const c=ramp(i/n);ls.push(i);cs.push(`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${Math.max(.08,c[3])})`);}h=`<b>${t('hmCov')}</b> · ${bd} · ${antLabel()}${sw5(cs,ls)}<div class="cap">${t('covLeg')}</div>`;}
+ else if(kind==='ht')h=`<b>${t('hmHt')}</b> · ${bd} · ${tg}${sw5(HTC.map(c=>`rgb(${c})`),HTS.map(x=>x+' m'))}<div class="cap">${t('htLeg')}</div>`;
+ else if(kind==='sea')h=`<b>${t('hmSea')}</b> · ${bd} · ${vShort()} · ${tg}${gradBar(ramp,0,1)}<div class="lb"><span>0 dB</span><span>${(hi/2).toFixed(1)}</span><span>${hi.toFixed(1)} dB</span></div><div class="cap">${t('seaLeg')}</div>`;
+ else h=`<b>${t('legend')}</b> · ${bd} · ${antLabel()} · ${tg}${gradBar(ramp,0,1)}<div class="lb"><span>${lo.toFixed(1)} dB</span><span>${((lo+hi)/2).toFixed(1)}</span><span>${hi.toFixed(1)} dB</span></div>`;
+ $('legend').innerHTML=h;}
+/* top spots */
+const SPOTK={adv:1,cov:1,sea:1,hz:-1};
+function findSpots(){spots=[];const hv=heatVals;if(!hv||!SPOTK[hv.kind])return;const sg=SPOTK[hv.kind],idx=Array.from(hv.v.keys()).sort((a,b)=>sg*(hv.v[b]-hv.v[a]));
+ const md=900/RES;for(const n of idx){const i=hv.cells[n],x=i%G.W,y=(i/G.W)|0;if(spots.some(p=>Math.hypot(p.x-x,p.y-y)<md))continue;spots.push({x,y,v:hv.v[n]});if(spots.length>=5)break;}if(hv.kind==='sea'&&(!spots.length||spots[0].v<0.3))spots=[];}
+function spotTxt(v){const k=heatVals.kind;return k==='cov'?`${Math.floor(v)}/${heatVals.n}`:k==='hz'?v.toFixed(1)+'°':(v>0?'+':'')+v.toFixed(1)+' dB';}
+function showSpots(){const on=S.spots!==0&&spots.length;$('spotRow').style.display=on?'':'none';if(!on){draw();return;}
+ $('spotBtns').innerHTML=spots.map((p,i)=>`<button data-sp="${i}">${i+1} · ${spotTxt(p.v)}</button>`).join('');draw();}
 /* ---------- map view ---------- */
 const mc=$('map'),mx=mc.getContext('2d');let dpr=1;
 function resize(){dpr=window.devicePixelRatio||1;mc.width=mc.clientWidth*dpr;mc.height=mc.clientHeight*dpr;draw();}
 new ResizeObserver(resize).observe($('mapbox'));
-function fit(){const [x0,y0]=ll2g(27.112,142.165),[x1,y1]=ll2g(27.030,142.245);view.cx=(x0+x1)/2;view.cy=(y0+y1)/2;view.s=Math.min(mc.clientWidth/(x1-x0),mc.clientHeight/(y1-y0))*0.95;draw();}
+function fit(){const c=ll2g(CENTER[0],CENTER[1]),h=HEATH/RES;view.cx=c[0];view.cy=c[1];view.s=Math.min(mc.clientWidth,mc.clientHeight)/(2*h)*0.95;draw();}
 const g2s=(x,y)=>[(x-view.cx)*view.s+mc.clientWidth/2,(y-view.cy)*view.s+mc.clientHeight/2];
 const s2g=(sx,sy)=>[(sx-mc.clientWidth/2)/view.s+view.cx,(sy-mc.clientHeight/2)/view.s+view.cy];
 const KC={pk:'#6b2d0c',vw:'#0f2a3d',cs:'#0369a1',cp:'#155e75',my:'#b4123c'};
 function allPts(){return POI.concat(MY.map(m=>{const p=[m.n||'★',m.n||'★','my',m.lat,m.lon,0];const g=ll2g(m.lat,m.lon);p.gx=Math.round(g[0]);p.gy=Math.round(g[1]);p.my=m;return p;}));}
 function draw(){if(!G)return;let gainLbl=null;const W=mc.clientWidth,H=mc.clientHeight;mx.setTransform(dpr,0,0,dpr,0,0);mx.fillStyle='#a9c9da';mx.fillRect(0,0,W,H);
  const [ox,oy]=g2s(-0.5,-0.5),dw=G.W*view.s,dh=G.H*view.s;
- if(S.bg!=='hill'){mx.fillStyle=S.bg==='photo'?'#2c424c':'#bed2e6';mx.fillRect(0,0,W,H);mx.imageSmoothingEnabled=true;drawTiles(S.bg,W,H);}
+ if(S.bg!=='hill'){mx.fillStyle='#aad3df';mx.fillRect(0,0,W,H);mx.imageSmoothingEnabled=true;if(S.bg==='vHyb')drawTiles('vSat',W,H);drawTiles(S.bg,W,H);}
  if(S.bg==='hill'){mx.imageSmoothingEnabled=view.s<3;mx.drawImage(base,ox,oy,dw,dh);}
- mx.globalAlpha=S.opac/100;mx.imageSmoothingEnabled=view.s>2.5;mx.drawImage(heat,ox,oy,dw,dh);mx.globalAlpha=1;
- if(sel){const [sx,sy]=g2s(sel.x,sel.y);const keys=S.tgt==='ALL'||S.tgt==='ALL4'?SP4:[S.tgt];const R0=Math.min(130,Math.min(W,H)*0.26);
-  const gR=g=>R0*(0.18+0.82*Math.max(0,Math.min(1,(g+8)/16)));const gs=sel.g||{};
-  const order=KEYS.filter(k=>gs[k]).map(k=>[k,gs[k][S.pol]]).sort((a,b)=>b[1]-a[1]);
+ mx.globalAlpha=S.opac/100;mx.imageSmoothingEnabled=true;mx.drawImage(heat,ox,oy,dw,dh);mx.globalAlpha=1;
+ if(sel){const [sx,sy]=g2s(sel.x,sel.y);const keys=tgtKeys(S.tgt);const R0=Math.min(130,Math.min(W,H)*0.26);
+  const gR=g=>R0*(0.18+0.82*Math.max(0,Math.min(1,(g+8)/16)));const gs=(S.wv==='d'?sel.d:sel.g)||{},u0=S.wv==='d'?'0 dB':'0 dBi';
+  const order=KEYS.filter(k=>gs[k]&&S.show[k]).map(k=>[k,gs[k][S.pol==='H'?'H':'V']]).sort((a,b)=>b[1]-a[1]);
   mx.setLineDash([3,3]);mx.strokeStyle='#0f2a3d99';mx.lineWidth=1;mx.beginPath();mx.arc(sx,sy,gR(0),0,7);mx.stroke();mx.setLineDash([]);
   for(const [k,g] of order){const o=TG[k],on=keys.includes(k),R=gR(g);mx.beginPath();mx.moveTo(sx,sy);
    mx.arc(sx,sy,R,(o.lo-90)*D2R,(o.hi-90)*D2R);mx.closePath();mx.fillStyle=o.c+(on?'66':'40');mx.fill();mx.strokeStyle=on?'#0f2a3d':o.c;mx.lineWidth=on?2:1;mx.stroke();}
@@ -469,7 +581,7 @@ function draw(){if(!G)return;let gainLbl=null;const W=mc.clientWidth,H=mc.client
    for(let n=0;n<12;n++){tx=sx+Math.cos(a)*r-(Math.cos(a)<-0.3?w:Math.cos(a)>0.3?0:w/2);ty=sy+Math.sin(a)*r+4;bx=[tx-2,ty-11,tx+w+2,ty+3];
     if(!lb.some(q=>!(bx[2]<q[0]||bx[0]>q[2]||bx[3]<q[1]||bx[1]>q[3])))break;r+=13;}
    lb.push(bx);mx.strokeStyle='#fff';mx.lineWidth=3.5;mx.strokeText(tt,tx,ty);mx.fillStyle=o.c;mx.fillText(tt,tx,ty);}};
-  {const r0=gR(0);mx.font='10px sans-serif';mx.strokeStyle='#fff';mx.lineWidth=3;mx.strokeText('0 dBi',sx+r0*0.72+3,sy+r0*0.72+10);mx.fillStyle='#0f2a3d';mx.fillText('0 dBi',sx+r0*0.72+3,sy+r0*0.72+10);}
+  {const r0=gR(0);mx.font='10px sans-serif';mx.strokeStyle='#fff';mx.lineWidth=3;mx.strokeText(u0,sx+r0*0.72+3,sy+r0*0.72+10);mx.fillStyle='#0f2a3d';mx.fillText(u0,sx+r0*0.72+3,sy+r0*0.72+10);}
   mx.strokeStyle='#fff';mx.lineWidth=4;mx.beginPath();mx.arc(sx,sy,7,0,7);mx.stroke();mx.strokeStyle='#0f2a3d';mx.lineWidth=2;mx.beginPath();mx.arc(sx,sy,7,0,7);mx.stroke();mx.beginPath();mx.moveTo(sx-13,sy);mx.lineTo(sx+13,sy);mx.moveTo(sx,sy-13);mx.lineTo(sx,sy+13);mx.stroke();}
  mx.font='12px "IBM Plex Sans JP","Hiragino Sans",sans-serif';mx.lineJoin='round';const boxes=[];
  const pts=allPts().sort((a,b)=>({my:0,pk:1,vw:2,cs:3,cp:4}[a[2]]-{my:0,pk:1,vw:2,cs:3,cp:4}[b[2]]));
@@ -483,8 +595,12 @@ function draw(){if(!G)return;let gainLbl=null;const W=mc.clientWidth,H=mc.client
   const lab=LG!=='en'?p[0]:p[1].replace(/ \(.*\)$/,''),tw=mx.measureText(lab).width,bx=[sx+8,sy-8,sx+10+tw,sy+6];
   if(boxes.some(q=>!(bx[2]<q[0]||bx[0]>q[2]||bx[3]<q[1]||bx[1]>q[3])))continue;boxes.push(bx);
   mx.strokeStyle='#ffffffe6';mx.lineWidth=3.2;mx.strokeText(lab,sx+8,sy+4);mx.fillStyle='#14202b';mx.fillText(lab,sx+8,sy+4);}
+ if(S.coast&&coastC){mx.imageSmoothingEnabled=false;mx.drawImage(coastC,ox,oy,dw,dh);}
+ if(0){const c=ll2g(CENTER[0],CENTER[1]),h=HEATH/RES,[ax,ay]=g2s(c[0]-h,c[1]-h),[bx,by]=g2s(c[0]+h,c[1]+h);mx.setLineDash([6,4]);mx.strokeStyle='#0f2a3dcc';mx.lineWidth=1.5;mx.strokeRect(ax,ay,bx-ax,by-ay);mx.setLineDash([]);}
+ if(S.spots!==0)spots.forEach((p,i)=>{const [sx,sy]=g2s(p.x,p.y);mx.beginPath();mx.arc(sx,sy,9,0,7);mx.fillStyle='#facc15';mx.fill();mx.lineWidth=2;mx.strokeStyle='#0f2a3d';mx.stroke();mx.fillStyle='#0f2a3d';mx.font='700 11px sans-serif';mx.textAlign='center';mx.fillText(i+1,sx,sy+4);mx.textAlign='left';});
+ if(PIN&&PIN.g){const [sx,sy]=g2s(PIN.g[0],PIN.g[1]);mx.beginPath();mx.arc(sx,sy,10,0,7);mx.fillStyle='#fff';mx.fill();mx.lineWidth=2.5;mx.strokeStyle='#b4123c';mx.stroke();mx.fillStyle='#b4123c';mx.font='800 12px sans-serif';mx.textAlign='center';mx.fillText('A',sx,sy+4);mx.textAlign='left';}
  if(gainLbl)gainLbl();
- mx.fillStyle=S.bg==='photo'?'#fff':'#14202b';mx.font='11px sans-serif';const km=1000/RES*view.s;mx.fillRect(W-20-km,H-30,km,3);mx.fillText('1 km',W-20-km,H-36);}
+ mx.font='600 11px sans-serif';{const pxkm=1000/RES*view.s;let L=[0.5,1,2,5,10,20,50,100,200,500].find(v=>v*pxkm>=60)||500;const km=L*pxkm;mx.fillStyle='#ffffffcc';mx.fillRect(8,8,km+12,26);mx.fillStyle='#14202b';mx.fillRect(14,26,km,3);mx.fillText(L+' km',14,21);}}
 const ptrs=new Map();let drag=null,pinch=null;
 mc.addEventListener('pointerdown',e=>{mc.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);
  if(ptrs.size===1)drag={x:e.offsetX,y:e.offsetY,cx:view.cx,cy:view.cy,moved:false};
@@ -494,37 +610,137 @@ mc.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
  if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(drag.moved){view.cx=drag.cx-dx/view.s;view.cy=drag.cy-dy/view.s;draw();}}});
 mc.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return;}
  if(drag&&!drag.moved&&G){const [gx,gy]=s2g(e.offsetX,e.offsetY);const x=Math.round(gx),y=Math.round(gy);
-  if(x>=0&&y>=0&&x<G.W&&y<G.H){let poi=null;for(const p of POI){const [px,py]=g2s(p.gx,p.gy);if(Math.hypot(px-e.offsetX,py-e.offsetY)<9){poi=p;break;}}
-   sel=poi?{x:poi.gx,y:poi.gy,poi}:{x,y,poi:null};showPoint();draw();}}drag=null;});
+  if(S.spots!==0){const k=spots.findIndex(p=>{const [px,py]=g2s(p.x,p.y);return Math.hypot(px-e.offsetX,py-e.offsetY)<11;});if(k>=0){sel={x:spots[k].x,y:spots[k].y,poi:null};showPoint();draw();drag=null;return;}}
+  let poi=null;for(const p of allPts()){const [px,py]=g2s(p.gx,p.gy);if(Math.hypot(px-e.offsetX,py-e.offsetY)<10){poi=p;break;}}
+  if(poi&&!inHeat(poi.gx,poi.gy)){goTo(poi[3],poi[4],poi);drag=null;return;}
+  if(inHeat(x,y)&&x>=0&&y>=0&&x<G.W&&y<G.H){sel=poi?{x:poi.gx,y:poi.gy,poi}:{x,y,poi:null};showPoint();draw();}
+  else{const [la,lo]=g2ll(gx,gy);goTo(la,lo,null);}}drag=null;});
 mc.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;pinch=null;});
-function zoomAt(sx,sy,k){const [gx,gy]=s2g(sx,sy);view.s=Math.max(0.3,Math.min(30,view.s*k));view.cx=gx-(sx-mc.clientWidth/2)/view.s;view.cy=gy-(sy-mc.clientHeight/2)/view.s;draw();}
+function zoomAt(sx,sy,k){const [gx,gy]=s2g(sx,sy);view.s=Math.max(0.004,Math.min(25,view.s*k));view.cx=gx-(sx-mc.clientWidth/2)/view.s;view.cy=gy-(sy-mc.clientHeight/2)/view.s;draw();}
 mc.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*0.0015));},{passive:false});
 $('zin').onclick=()=>zoomAt(mc.clientWidth/2,mc.clientHeight/2,1.4);$('zout').onclick=()=>zoomAt(mc.clientWidth/2,mc.clientHeight/2,1/1.4);$('zfit').onclick=fit;
 
 /* ---------- controls ---------- */
 let rt=null;
-function onCtl(heatToo){S.band=+$('band').value;S.pol=$('pol').value;S.tgt=$('tgt').value;S.hant=Math.max(1,+$('hant').value||10);S.base=Math.max(0,+$('base').value||0);
+function onCtl(heatToo){S.band=+$('band').value;{const pv=$('pol').value;if(pv==='V'||pv==='VE'){S.pol='V';S.vt=pv==='VE'?'e':'q';}else if(pv==='L')S.pol='L';else{S.pol='H';S.ant=pv.slice(2);}antUI();}S.tgt=$('tgt').value;S.hant=Math.max(1,+$('hant').value||10);S.base=Math.max(0,+$('base').value||0);
  S.pwr=Math.max(1,+$('pwr').value||50);S.mode=$('mode').value;S.stride=+$('stride').value;S.opac=+$('opac').value;S.auto=$('auto').checked;saveS();
  if(heatToo){clearTimeout(rt);rt=setTimeout(runHeat,250);}showPoint();}
 for(const k of ['band','pol','tgt','hant','base','stride'])$(k).addEventListener('change',()=>onCtl(true));
 for(const k of ['pwr','mode','date','rxenv','flat','jst'])$(k).addEventListener('change',()=>onCtl(false));
-$('hm').addEventListener('change',()=>{S.hm=$('hm').value;saveS();runHeat();});
-$('bgl').addEventListener('change',()=>{S.bg=$('bgl').value;S.bgSet=true;saveS();draw();});
+$('hm').addEventListener('change',()=>{S.hm=$('hm').value;$('tgtBWrap').style.display=S.hm==='ab'?'':'none';saveS();runHeat();});
+$('bgl').addEventListener('change',()=>{S.bg=$('bgl').value;updAttr();S.bgSet=true;saveS();draw();});
 $('opac').addEventListener('input',()=>{S.opac=+$('opac').value;saveS();draw();});
 $('auto').addEventListener('change',()=>{S.auto=$('auto').checked;saveS();paintHeat();});
 function renderPoiSel(){const nm=p=>LG!=='en'?`${p[0]}（${p[1]}）`:`${p[1]} · ${p[0]}`;const grp=[['pk','grpPk'],['vw','grpVw'],['cs','grpCs'],['cp','grpCp']];
  let h=`<option value="">${t('goto')}</option>`;
  if(MY.length)h+=`<optgroup label="${t('grpMy')}">`+MY.map((m,i)=>`<option value="m${i}">★ ${esc(m.n||'—')} (${m.lat.toFixed(4)}, ${m.lon.toFixed(4)})</option>`).join('')+'</optgroup>';
- for(const [k,l] of grp)h+=`<optgroup label="${t(l)}">`+POI.map((p,i)=>p[2]===k?`<option value="p${i}">${esc(nm(p))}${k==='pk'?' '+p[5]+' m':''}</option>`:'').join('')+'</optgroup>';
+ for(const [k,l] of grp)h+=`<optgroup label="${t(l)}">`+POI.map((p,i)=>p[2]===k?`<option value="p${i}">${esc(nm(p))}${k==='pk'&&p.e!=null?' '+p.e+' m':''}</option>`:'').join('')+'</optgroup>';
  $('poiSel').innerHTML=h;$('myDel').hidden=!(sel&&sel.poi&&sel.poi.my);}
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('poiSel').addEventListener('change',e=>{const v=e.target.value;if(!v||!G)return;const p=v[0]==='m'?allPts().find(q=>q.my===MY[+v.slice(1)]):POI[+v.slice(1)];
- sel={x:p.gx,y:p.gy,poi:p};view.cx=p.gx;view.cy=p.gy;if(view.s<2.2)view.s=2.2;showPoint();draw();e.target.value='';
+ goTo(p[3],p[4],p);e.target.value='';
  if(window.innerWidth<960)$('mapbox').scrollIntoView({behavior:'smooth',block:'start'});});
+function parseLoc(v){v=v.trim();let m=v.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/);if(m)return [+m[1],+m[2]];
+ m=v.toUpperCase().match(/^([A-R])([A-R])(\d)(\d)(?:([A-X])([A-X]))?$/);if(!m)return null;let lon=(m[1].charCodeAt(0)-65)*20-180+(+m[3])*2,lat=(m[2].charCodeAt(0)-65)*10-90+(+m[4]);
+ if(m[5]){lon+=(m[5].charCodeAt(0)-65)/12+1/24;lat+=(m[6].charCodeAt(0)-65)/24+1/48;}else{lon+=1;lat+=0.5;}return [lat,lon];}
+$('goForm').addEventListener('submit',e=>{e.preventDefault();const r=parseLoc($('goIn').value);if(!r||Math.abs(r[0])>85){$('goIn').value='';$('goIn').placeholder=t('goBad');return;}goTo(r[0],r[1],null);});
 function saveMY(){try{localStorage.setItem('cdx-my',JSON.stringify(MY));}catch(e){}}
 $('mySave').onclick=()=>{if(!G||!sel)return;const [lat,lon]=g2ll(sel.x,sel.y);const m={n:$('myName').value.trim()||('P'+(MY.length+1)),lat:+lat.toFixed(5),lon:+lon.toFixed(5)};MY.push(m);saveMY();$('myName').value='';
  const p=allPts().find(q=>q.my===m);sel={x:p.gx,y:p.gy,poi:p};renderPoiSel();showPoint();draw();};
 $('myDel').onclick=()=>{if(!sel||!sel.poi||!sel.poi.my)return;MY=MY.filter(m=>m!==sel.poi.my);saveMY();sel.poi=null;renderPoiSel();showPoint();draw();};
+
+/* ---------- settings ---------- */
+function updAttr(){$('attrMap').innerHTML='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener" style="color:inherit">'+t('attrMapT')+'</a>';}
+function renderBg(){const o=[['std',t('bgM')],['photo',t('bgP')],['hill',t('bgH')]];
+ if(!o.some(x=>x[0]===S.bg))S.bg='osm';$('bgl').innerHTML=o.map(x=>`<option value="${x[0]}"${S.bg===x[0]?' selected':''}>${x[1]}</option>`).join('');}
+const ANTS=[['V','polV'],['VE','aGP'],['L','aIL'],['H:0','aDip'],['H:3.5','aY2'],['H:5.5','aY3'],['H:7','aY4'],['H:8','aY5'],['H:c','aCus']];
+function antVal(){return S.pol==='V'?(S.vt==='e'?'VE':'V'):S.pol==='L'?'L':'H:'+(S.ant||'0');}
+function antUI(){const v=antVal();$('txgWrap').style.display=v==='H:c'?'':'none';document.querySelectorAll('.ilw').forEach(e=>e.style.display=v==='L'?'':'none');$('ilv').value=S.ilv||8;$('ilh').value=S.ilh||5;}
+function antLabel(){const a=ANTS.find(x=>x[0]===antVal());let l=a?t(a[1]):t('polH');if(antVal()==='H:c')l+=` (${(+S.txg||0)>0?'+':''}${+S.txg||0} dB)`;return l;}
+function renderAntSel(){$('pol').innerHTML=ANTS.map(a=>`<option value="${a[0]}">${t(a[1])}</option>`).join('');if(!ANTS.some(a=>a[0]===antVal()))S.ant='0';$('pol').value=antVal();antUI();$('txgTop').value=S.txg||0;}
+$('tbl').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(!r)return;$('tgt').value=r.dataset.k;onCtl(true);if(window.innerWidth<960){const c=$('geoTgt').closest('.card');c&&c.scrollIntoView({behavior:'smooth',block:'start'});}});
+for(const k of ['ilv','ilh'])$(k).addEventListener('change',()=>{S[k]=Math.max(k==='ilv'?1:0,+$(k).value||0);saveS();runHeat();showPoint();});
+$('tgtB').innerHTML=$('tgt').innerHTML;$('tgtB').querySelector('option[value="ALL"]').remove();$('tgtB').value=S.tgtB||'NA';$('tgtBWrap').style.display=S.hm==='ab'?'':'none';
+$('tgtB').addEventListener('change',()=>{S.tgtB=$('tgtB').value;saveS();runHeat();});
+$('prSel').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(!b)return;S.pr=+b.dataset.pr;saveS();prUI();if(G&&sel)drawProf(siteObj());});
+function prUI(){document.querySelectorAll('#prSel button').forEach(b=>b.classList.toggle('sel',+b.dataset.pr===(S.pr===2?2:10)));}prUI();
+$('spotBtns').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;const p=spots[+b.dataset.sp];if(!p)return;sel={x:p.x,y:p.y,poi:null};view.cx=p.x;view.cy=p.y;showPoint();draw();if(window.innerWidth<960)$('mapbox').scrollIntoView({behavior:'smooth',block:'start'});});
+$('txgTop').addEventListener('change',()=>{S.txg=+$('txgTop').value||0;saveS();showPoint();});
+function renderSettings(){renderBg();const was=[...document.querySelectorAll('#setCard details')].map(d=>d.open);const ck=(id,on,lab)=>`<label><input type="checkbox" data-s="${id}"${on?' checked':''}>${lab}</label>`;
+ const ants=[['0','aDip'],['3.5','aY2'],['5.5','aY3'],['7','aY4'],['8','aY5'],['c','aCus']];
+ $('setCard').innerHTML=`<h2><span>${t('setTitle')}</span></h2>
+ <details open><summary>${t('sDir')}</summary><div class="ck">${KEYS.map(k=>ck('show.'+k,S.show[k],`<b style="color:${TG[k].c}">${TGN[k]}</b>`)).join('')}</div><div class="sg" style="grid-template-columns:minmax(0,1fr)"><label>${t('wv')}<select data-s="wv"><option value="dbi"${S.wv!=='d'?' selected':''}>${t('wvDbi')}</option><option value="d"${S.wv==='d'?' selected':''}>${t('wvD')}</option></select></label></div></details>
+ <details><summary>${t('sAnt')}</summary><div class="sg"><label>${t('rxG')}<input type="number" step="0.5" min="-10" max="25" data-s="rxg" value="${S.rxg}"></label></div></details>
+ <details><summary>${t('sGnd')}</summary><div class="sg"><label>${t('sGnd')}<select data-s="gnd">${[['R','gR'],['D','gD'],['A','gA'],['W','gW']].map(g=>`<option value="${g[0]}"${S.gnd===g[0]?' selected':''}>${t(g[1])} (εr ${GND[g[0]][0]}, σ ${GND[g[0]][1]})</option>`).join('')}</select></label></div></details>
+ <details><summary>${t('sAng')}</summary><table class="at"><tr><th></th><th>${t('angMin')}</th><th>${t('angMax')}</th><th></th></tr>${KEYS.map(k=>{const o=TG[k],v=(S.bandOv||{})[k]||o.band;return `<tr><td style="color:${o.c};font-weight:700">${TGN[k]}</td><td><input type="number" step="0.5" min="0" max="80" data-a="${k}.0" value="${(+v[0]).toFixed(1)}"></td><td><input type="number" step="0.5" min="0" max="85" data-a="${k}.1" value="${(+v[1]).toFixed(1)}"></td><td class="cap">${S.bandOv&&S.bandOv[k]?'✎':''}</td></tr>`;}).join('')}</table><button class="btn" id="angReset">${t('angAuto')}</button><div class="sg" style="grid-template-columns:minmax(0,1fr)"><label>${t('angMode')}<select data-s="angLoose"><option value="0"${S.angLoose?'':' selected'}>${t('angStrict')}</option><option value="1"${S.angLoose?' selected':''}>${t('angLooseL')}</option></select></label></div><div class="cap">${t('angCap')}</div></details>
+ <details><summary>${t('sMap')}</summary><div class="ck">${ck('coast',S.coast,t('coast'))}${ck('spots',S.spots!==0,t('spotsT'))}</div><div class="sg"><label>${t('seaLv')}<select data-s="seaLv">${[0,0.5,1,2,3,5].map(v=>`<option value="${v}"${(+S.seaLv)===v?' selected':''}>${v} m</option>`).join('')}</select></label></div><div class="cap">${t('seaCap')}</div><div class="ck">${ck('tcache',S.tcache!==0,t('tcache'))}</div><div class="row" style="margin-top:2px"><button class="btn" id="tcClr">${t('tcClr')}</button><span id="tcN"></span></div><div class="cap">${t('tcCap')}</div></details>
+ <details><summary>${t('sBand')}</summary><div class="ck">${BANDS.map((b,i)=>ck('bands.'+i,S.bands[i],b[0])).join('')}</div></details>
+ <div class="cap">${t('shareCap')}</div>`;if(was.length)document.querySelectorAll('#setCard details').forEach((d,i)=>{d.open=!!was[i];});tcCount();}
+$('setCard').addEventListener('change',e=>{const el=e.target;const key=el.dataset.s,ak=el.dataset.a;
+ if(ak){const [k,ix]=ak.split('.');S.bandOv=S.bandOv||{};const cur=(S.bandOv[k]||TG[k].band).slice();cur[+ix]=+el.value;if(cur[1]>cur[0]){S.bandOv[k]=cur;initTargets();saveS();runHeat();showPoint();renderSettings();}return;}
+ if(!key)return;const v=el.type==='checkbox'?(el.checked?1:0):el.value;
+ if(key.startsWith('show.')){S.show[key.slice(5)]=v;saveS();showPoint();draw();return;}
+ if(key.startsWith('bands.')){S.bands[+key.slice(6)]=v;if(!S.bands.some(x=>x)){S.bands[5]=1;el.checked=true;}saveS();renderBandSel();showPoint();if(!S.bands[S.band])runHeat();return;}
+ if(key==='seaLv'){S.seaLv=+v;saveS();if(G&&G.raw&&sel){const [la,lo]=g2ll(sel.x,sel.y);pending={lat:la,lon:lo,poi:sel.poi};keepView=g2ll(view.cx,view.cy);sel=null;setDEM({W:G.W,H:G.H,raw:G.raw,src:demSrc});}return;}
+ if(key==='angLoose'){S.angLoose=+v;initTargets();saveS();runHeat();showPoint();renderSettings();return;}
+ if(key==='wv'){S.wv=v;saveS();draw();return;}
+ if(key==='coast'){S.coast=!!v;saveS();draw();return;}
+ if(key==='tcache'){S.tcache=v?1:0;saveS();return;}
+ if(key==='spots'){S.spots=v?1:0;saveS();showSpots();return;}
+ if(key==='ant'){S.ant=v;saveS();renderSettings();showPoint();return;}
+ if(key==='txg'||key==='rxg'){S[key]=+v;saveS();showPoint();return;}
+ if(key==='gnd'){S.gnd=v;setGround();saveS();runHeat();showPoint();return;}
+ if(key==='area'){S.area=+v;saveS();if(G&&sel){const [la,lo]=g2ll(sel.x,sel.y);pending={lat:la,lon:lo,poi:sel.poi};keepView=[CENTER[0],CENTER[1]];setBox(CENTER[0],CENTER[1]);sel=null;loadDEM();}return;}});
+$('setCard').addEventListener('click',e=>{if(e.target.id==='tcClr'){try{caches.delete(TCN).then(tcCount);}catch(_){}return;}if(e.target.id==='angReset'){S.bandOv={};initTargets();saveS();runHeat();showPoint();renderSettings();}});
+window.addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1)).split(',');const la=+h[0],lo=+h[1];if(!G||!sel)return;const [a,b]=g2ll(sel.x,sel.y);if(isFinite(la)&&(Math.abs(la-a)>1e-4||Math.abs(lo-b)>1e-4))goTo(la,lo,null);});
+
+/* ---------- A/B pin ---------- */
+let PIN=null;try{PIN=JSON.parse(localStorage.getItem('cdx-pin')||'null');}catch(e){}
+function savePin(){try{PIN?localStorage.setItem('cdx-pin',JSON.stringify({lat:PIN.lat,lon:PIN.lon,n:PIN.n})):localStorage.removeItem('cdx-pin');}catch(e){}}
+function pinGrid(){if(!PIN||!G)return null;const g=ll2g(PIN.lat,PIN.lon),x=Math.round(g[0]),y=Math.round(g[1]);return (x>=0&&y>=0&&x<G.W&&y<G.H&&!G.sea[y*G.W+x])?[x,y]:null;}
+function gainsAt(x,y,f){const o={},vp=vPol(),z=j=>{j.groups.forEach(g=>g.ref=g.ref.map(()=>0));return j;};
+ for(const k of KEYS)o[k]={H:cellAdv(G,x,y,z(makeJob(k,'H',f)),HhB,SsB)+txExtra('H'),V:cellAdv(G,x,y,z(makeJob(k,vp,f)),HhB,SsB)};return o;}
+function renderAB(){const box=$('abBox');$('pinClr').hidden=!PIN;if(!PIN){box.innerHTML='';return;}PIN.g=pinGrid();
+ if(!PIN.g){box.innerHTML=`<h3>${t('abT')}: A ${esc(PIN.n)}</h3><div class="cap">${t('abOut')}</div>`;return;}
+ const ga=gainsAt(PIN.g[0],PIN.g[1],curF()),pk=S.pol==='H'?'H':'V',cl=v=>v>0.5?'pos':v<-0.5?'neg':'';
+ const rows=KEYS.map(k=>{const a=ga[k][pk],b=sel.g[k][pk],d=b-a;return `<tr><td style="color:${TG[k].c};font-weight:700">${TGN[k]}</td><td>${a.toFixed(1)}</td><td><b>${b.toFixed(1)}</b></td><td class="${cl(d)}">${d>0?'+':''}${d.toFixed(1)}</td></tr>`;}).join('');
+ box.innerHTML=`<h3>${t('abT')}: A ${esc(PIN.n)}</h3><table><thead><tr><th>${t('thT')}</th><th>A dBi</th><th>${t('abCur')} dBi</th><th>${t('abDiff')}</th></tr></thead><tbody>${rows}</tbody></table><div class="cap">${esc(antLabel())} · ${t('abCap')}</div>`;}
+$('pinA').onclick=()=>{if(!G||!sel)return;const [la,lo]=g2ll(sel.x,sel.y);const nm=sel.poi?(sel.poi.my?sel.poi[0]:(LG!=='en'?sel.poi[0]:sel.poi[1])):grid6(la,lo);PIN={lat:+la.toFixed(5),lon:+lo.toFixed(5),n:nm};savePin();showPoint();};
+$('pinClr').onclick=()=>{PIN=null;savePin();showPoint();};
+
+/* ---------- PNG export ---------- */
+function capCanvas(){const d=dpr,W=mc.width,H=mc.height,vis=e=>getComputedStyle(e).display!=='none';
+ const th=[...$('tbl').closest('table').querySelectorAll('thead th')].filter(vis),rows=[...$('tbl').querySelectorAll('tr')];
+ const lh=19*d,head=50*d,tbH=(rows.length+1)*lh+16*d,foot=22*d,c=document.createElement('canvas');c.width=W;c.height=head+H+tbH+foot;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#0f2a3d';x.fillRect(0,0,W,head);
+ x.fillStyle='#fff';x.font=`700 ${16*d}px sans-serif`;x.fillText(t('title'),12*d,21*d);const tw=x.measureText(t('title')).width;
+ x.font=`${11*d}px sans-serif`;x.fillStyle='#8fb0c4';x.fillText('by DS1TUW',12*d+tw+8*d,21*d);
+ x.fillStyle='#dbe7ee';x.fillText([$('ptInfo').innerText.replace(/\n/g,' · '),BANDS[S.band][0],antLabel(),TGNx(S.tgt)].join(' · '),12*d,40*d,W-24*d);
+ x.drawImage(mc,0,head);
+ const cw=(W-24*d)/th.length,fs=Math.min(11,cw/d/4.6),y0=head+H+8*d;
+ x.font=`600 ${fs*d}px sans-serif`;x.fillStyle='#5b6873';th.forEach((e,i)=>x.fillText(e.textContent,12*d+i*cw,y0+13*d,cw-4*d));
+ x.font=`${fs*d}px sans-serif`;rows.forEach((r,ri)=>{[...r.children].filter(vis).forEach((e,i)=>{x.fillStyle=i===0?(e.style.color||'#14202b'):'#14202b';x.fillText(e.textContent,12*d+i*cw,y0+13*d+(ri+1)*lh,cw-4*d);});});
+ x.fillStyle='#5b6873';x.font=`${9.5*d}px sans-serif`;x.fillText(document.querySelector('.attr').innerText,12*d,c.height-8*d,W-24*d);
+ return c;}
+function savePNG(){if(!G||!sel)return;const [la,lo]=g2ll(sel.x,sel.y),fn=`ChichijimaDX_${grid6(la,lo)}_${BANDS[S.band][0]}_${S.tgt}.png`;
+ const go=c=>c.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);},'image/png');
+ try{go(capCanvas());}catch(e){const bg=S.bg;S.bg='hill';draw();try{go(capCanvas());$('busy').style.display='block';$('busy').textContent=t('pngTaint');setTimeout(()=>{$('busy').style.display='none';},4000);}finally{S.bg=bg;draw();}}}
+$('pngBtn').onclick=savePNG;
+
+/* ---------- grayline ---------- */
+function sunRS(lat,lon){const n=doy(),dec=-23.44*Math.cos(2*Math.PI*(n+10)/365),B=2*Math.PI*(n-81)/365,eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
+ const c=(Math.cos(90.833*D2R)-Math.sin(lat*D2R)*Math.sin(dec*D2R))/(Math.cos(lat*D2R)*Math.cos(dec*D2R));if(c>1||c<-1)return null;
+ const H0=Math.acos(c)/D2R/15,noon=12-lon/15-eot/60;return [(noon-H0+48)%24,(noon+H0+48)%24];}
+
+/* ---------- tile store (Cache API) ---------- */
+const TCN='cdx-tiles-v1';let putN=0;
+async function tcOpen(){if(S.tcache===0||!window.caches)return null;try{return await caches.open(TCN);}catch(e){return null;}}
+async function cfetch(url,netFirst){const c=await tcOpen();if(!c)return fetch(url);
+ if(!netFirst){try{const m=await c.match(url);if(m)return m;}catch(e){}}
+ try{const r=await fetch(url);if(r.ok){try{await c.put(url,r.clone());if(++putN%50===0)trimCache(c);}catch(e){}}return r;}
+ catch(e){const m=await c.match(url);if(m)return m;throw e;}}
+async function trimCache(c){try{const k=await c.keys();if(k.length>4000)for(const q of k.slice(0,k.length-3500))await c.delete(q);}catch(e){}}
+async function tcCount(){const el=$('tcN');if(!el)return;try{if(!window.caches){el.textContent='—';return;}const c=await caches.open(TCN);el.textContent=(await c.keys()).length+t('tcN');}catch(e){el.textContent='—';}}
 
 /* ---------- space weather ---------- */
 const KP2AP=[[0,0],[.33,2],[.67,3],[1,4],[1.33,5],[1.67,6],[2,7],[2.33,9],[2.67,12],[3,15],[3.33,18],[3.67,22],[4,27],[4.33,32],[4.67,39],[5,48],[5.33,56],[5.67,67],[6,80],[6.33,94],[6.67,111],[7,132],[7.33,154],[7.67,179],[8,207],[8.33,236],[8.67,300],[9,400]];
@@ -581,7 +797,7 @@ function pathCalc(site,o,f,utc,sp,gainFn){
   const laur=inOval?(inOval/21)*n*(1.5+3*Math.max(0,sp.K-1)):0;
   const phi=dh/2/6371,slant=n*2*Math.sqrt((6371+hF)**2+6371**2-2*6371*(6371+hF)*Math.cos(phi));
   const L=32.45+20*Math.log10(f)+20*Math.log10(slant)+ab+(o.lp?3:(n-1)*2)+laur+7;
-  const Gt=gainFn(p.az,th);const Sg=10*Math.log10(S.pwr)+Gt+2-L;const snr=Sg-noise(f);
+  const Gt=gainFn(p.az,th)+txExtra(S.pol);const Sg=10*Math.log10(S.pwr)+Gt+(+S.rxg||0)-L;const snr=Sg-noise(f);
   const pm=Phi((muf-f)/(0.12*muf)),ps=Phi((snr-REQ[S.mode])/8),rel=pm*ps;
   if(!best||rel>best.rel)best={rel,muf,snr,th,n,Gt,laur};}
  return best||{rel:0,muf:0,snr:-99,th:0,n:0,Gt:0,laur:0};}
@@ -589,22 +805,23 @@ function pathCalc(site,o,f,utc,sp,gainFn){
 /* ---------- point detail ---------- */
 const HhB=new Float32Array(NS),SsB=new Uint8Array(NS);
 function siteObj(){const [lat,lon]=g2ll(sel.x,sel.y);const i=sel.y*G.W+sel.x;const sea=!!G.sea[i];const h0=sea?0:G.elev[i];return {lat,lon,i,sea,h0,ds:G.dsea[i]};}
-function gainAt(st,pol,f,az,th,flat){const h=pol==='H'?S.hant:S.base;if(flat)return refGain(th,f,pol,h);const A=st.h0+h;getProf(G,sel.x,sel.y,az,HhB,SsB);return siteGain(HhB,SsB,A,th,f,pol,horizonDeg(HhB,A),st.ds,{hb:st.h0});}
-function showPoint(){if(!G||!sel)return;const st=siteObj(),f=curF();$('myDel').hidden=!(sel.poi&&sel.poi.my);
+function gainAt(st,pol,f,az,th,flat){const j=antJob(pol,f);if(flat)return refAnt(th,f,j);getProf(G,sel.x,sel.y,az,HhB,SsB);const [Av,Ah]=antHeights(j,st.h0);
+ return antGain(HhB,SsB,th,j,Av,Ah,pol!=='H'?horizonDeg(HhB,Av):0,pol!=='V'?horizonDeg(HhB,Ah):0,st.ds,{vt:j.vt,hb:st.h0});}
+function showPoint(){if(!G||!sel)return;writeHash();const st=siteObj(),f=curF();$('myDel').hidden=!(sel.poi&&sel.poi.my);
  const nm=esc(sel.poi?(sel.poi.my?'★ '+sel.poi[0]:(LG!=='en'?sel.poi[0]+' · '+sel.poi[1]:sel.poi[1]+' · '+sel.poi[0])):t('sel'));
  $('ptInfo').innerHTML=`<b>${nm}</b>${st.lat.toFixed(5)}°N ${st.lon.toFixed(5)}°E · ${t('grid')} ${grid6(st.lat,st.lon)}<br>${t('elev')} ${st.sea?'0 m ('+t('seaW')+')':Math.round(st.h0)+' m'} · ${t('dsea')} ${st.sea?0:Math.round(st.ds)} m`;
- $('tblBand').textContent=`${BANDS[S.band][0]} · ${f} MHz`;
- const rows=[];sel.g={};const Ah=st.h0+S.hant;
+ $('tblBand').textContent=`${BANDS[S.band][0]} · ${f} MHz`+(txExtra('H')?` · H: ${t('yagiNote')} +${txExtra('H')} dB`:'');
+ const rows=[];sel.g={};sel.d={};$('thV1').textContent=vShort()+' dBi';$('thV2').textContent=vShort()+' Δ';const Ah=st.h0+S.hant;
  for(const k of KEYS){const o=TG[k];let hzmax=-90;for(let a=o.lo;a<=o.hi+0.01;a+=5){getProf(G,sel.x,sel.y,a,HhB,SsB);hzmax=Math.max(hzmax,horizonDeg(HhB,Ah));}
   const absJ=pol=>{const j=makeJob(k,pol,f);j.groups.forEach(g=>g.ref=g.ref.map(()=>0));return j;};
-  const aH=cellAdv(G,sel.x,sel.y,makeJob(k,'H',f),HhB,SsB),aV=cellAdv(G,sel.x,sel.y,makeJob(k,'V',f),HhB,SsB);
-  const gH=cellAdv(G,sel.x,sel.y,absJ('H'),HhB,SsB),gV=cellAdv(G,sel.x,sel.y,absJ('V'),HhB,SsB);sel.g[k]={H:gH,V:gV};
+  const aH=cellAdv(G,sel.x,sel.y,makeJob(k,'H',f),HhB,SsB),aV=cellAdv(G,sel.x,sel.y,makeJob(k,vPol(),f),HhB,SsB);
+  const gH=cellAdv(G,sel.x,sel.y,absJ('H'),HhB,SsB),gV=cellAdv(G,sel.x,sel.y,absJ(vPol()),HhB,SsB);sel.g[k]={H:gH+txExtra('H'),V:gV};sel.d[k]={H:aH,V:aV};const act=tgtKeys(S.tgt).includes(k);
   const cl=v=>v>0.5?'pos':v<-0.5?'neg':'';
-  rows.push(`<tr><td style="color:${o.c};font-weight:700">${TGN[k]}</td><td>${Math.round(o.lo+360)%360}–${Math.round(o.hi+360)%360}°</td><td class="hm">${Math.round(o.dist).toLocaleString()} km</td><td>${o.band[0].toFixed(0)}–${o.band[1].toFixed(0)}°</td><td>${hzmax.toFixed(1)}°</td><td><b>${gH.toFixed(1)}</b></td><td class="${cl(aH)}">${aH>0?'+':''}${aH.toFixed(1)}</td><td style="border-left:1px solid var(--line)"><b>${gV.toFixed(1)}</b></td><td class="${cl(aV)}">${aV>0?'+':''}${aV.toFixed(1)}</td></tr>`);}
- $('tbl').innerHTML=rows.join('');draw();
+  rows.push(`<tr data-k="${k}" class="tr${act?' act':''}"><td style="color:${o.c};font-weight:700" title="${Math.round(o.dist).toLocaleString()} km">${TGN[k]}</td><td>${Math.round(o.lo+360)%360}–${Math.round(o.hi+360)%360}°</td><td class="hm">${Math.round(o.dist).toLocaleString()} km</td><td>${o.band[0].toFixed(0)}–${o.band[1].toFixed(0)}°</td><td>${hzmax.toFixed(1)}°</td><td><b>${(gH+txExtra('H')).toFixed(1)}</b></td><td class="${cl(aH)}">${aH>0?'+':''}${aH.toFixed(1)}</td><td style="border-left:1px solid var(--line)"><b>${gV.toFixed(1)}</b></td><td class="${cl(aV)}">${aV>0?'+':''}${aV.toFixed(1)}</td></tr>`);}
+ $('tbl').innerHTML=rows.join('');renderAB();draw();
  drawHz(st);drawProf(st);drawPat(st);drawWheels(st);}
 function cvSetup(id){const c=$(id),r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.max(10,r.width*d);c.height=Math.max(10,r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,r.width,r.height);return [x,r.width,r.height];}
-function curTgtKey(){return (S.tgt==='ALL'||S.tgt==='ALL4')?'EU':S.tgt;}
+function curTgtKey(){return TG[S.tgt]?S.tgt:tgtKeys(S.tgt)[0];}
 function drawHz(st){const [x,W,H]=cvSetup('cvHz');const cx=W/2,cy=H/2,R=Math.min(W,H)/2-14,A=st.h0+(S.pol==='H'?S.hant:S.base);
  x.fillStyle='#eef5f9';x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
  for(const k of KEYS){const o=TG[k];x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,(o.lo-90)*D2R,(o.hi-90)*D2R);x.closePath();x.fillStyle=o.c+'2a';x.fill();
@@ -616,8 +833,8 @@ function drawHz(st){const [x,W,H]=cvSetup('cvHz');const cx=W/2,cy=H/2,R=Math.min
  x.fillStyle='#5b6873';x.font='9px sans-serif';for(const e of [5,10,15])x.fillText(e+'°',cx+2,cy-R*(1-e/20)+9);
  x.fillStyle='#14202b';x.font='600 11px sans-serif';x.fillText('N',cx-4,cy-R-3);x.fillText('E',cx+R+3,cy+4);x.fillText('S',cx-4,cy+R+12);x.fillText('W',cx-R-12,cy+4);}
 function drawProf(st){const [x,W,H]=cvSetup('cvProf');const k=curTgtKey(),o=TG[k],h=S.pol==='H'?S.hant:S.base,A=st.h0+h;
- getProf(G,sel.x,sel.y,o.az,HhB,SsB);$('geoTgt').textContent=`${TGN[k]} ${Math.round(o.az)}° · ${S.pol==='H'?t('polH'):t('polV')}`;
- const xmax=10000;let ymax=Math.max(A+20,50),ymin=-30;for(let i=0;i<NS&&STEPS[i]<=xmax;i++)ymax=Math.max(ymax,HhB[i]+20);ymax=Math.max(ymax,A+(A-ymin)*0.7+80);
+ getProf(G,sel.x,sel.y,o.az,HhB,SsB);$('geoTgt').textContent=`${TGN[k]} ${Math.round(o.az)}° · ${antLabel()}`;
+ const xmax=S.pr===2?2000:10000;let ymax=Math.max(A+20,50),ymin=-30;for(let i=0;i<NS&&STEPS[i]<=xmax;i++)ymax=Math.max(ymax,HhB[i]+20);ymax=Math.max(ymax,A+(A-ymin)*0.7+80);
  const pl=34,pr=6,pt=6,pb=18,X=d=>pl+d/xmax*(W-pl-pr),Y=v=>pt+(ymax-v)/(ymax-ymin)*(H-pt-pb);
  x.fillStyle='#eef5f9';x.fillRect(pl,pt,W-pl-pr,H-pt-pb);
  x.beginPath();x.moveTo(X(0),Y(ymin));x.lineTo(X(0),Y(st.h0));for(let i=0;i<NS&&STEPS[i]<=xmax;i++)x.lineTo(X(STEPS[i]),Y(Math.max(ymin,HhB[i])));x.lineTo(X(xmax),Y(ymin));x.closePath();x.fillStyle='#b8a888';x.fill();
@@ -631,7 +848,7 @@ function drawProf(st){const [x,W,H]=cvSetup('cvProf');const k=curTgtKey(),o=TG[k
  let lx=-99;for(const [px,,a] of top){const tt=a.toFixed(1)+'°',w=x.measureText(tt).width;let tx=Math.max(px+4,lx+6);tx=Math.min(tx,W-pr-w-2);lx=tx+w;put(tt,tx,pt+12);}
  let ly=pt+12;for(const [,py,a] of side){const tt=a.toFixed(1)+'°',w=x.measureText(tt).width;let ty=Math.max(py-4,ly+12);ly=ty;put(tt,W-pr-w-2,ty);}
  x.fillStyle='#b4123c';x.beginPath();x.arc(X(0),Y(A),4,0,7);x.fill();
- x.fillStyle='#5b6873';x.font='10px sans-serif';for(const d of [0,2000,4000,6000,8000,10000])x.fillText(d/1000+' km',X(d)-(d?12:0),H-4);
+ x.fillStyle='#5b6873';x.font='10px sans-serif';for(let q=0;q<=5;q++){const d=xmax*q/5;const lb=(xmax<5000?(d/1000).toFixed(1):d/1000)+' km';x.fillText(lb,q===5?W-pr-x.measureText(lb).width:X(d)-(d?12:0),H-4);}
  x.fillText('0 m',2,Y(0)+3);x.fillStyle='#b4123c';x.font='600 10px sans-serif';x.fillText(Math.round(A)+' m',X(0)+7,Y(A)+12);}
 function drawPat(st){const [x,W,H]=cvSetup('cvPat');const k=curTgtKey(),o=TG[k],f=curF();const pl=26,pr=6,pt=8,pb=18,X=a=>pl+a/40*(W-pl-pr);
  const s=[],r=[];for(let a=0.5;a<=40;a+=0.5){s.push(gainAt(st,S.pol,f,o.az,a,false));r.push(gainAt(st,S.pol,f,o.az,a,true));}
@@ -645,36 +862,38 @@ function drawPat(st){const [x,W,H]=cvSetup('cvPat');const k=curTgtKey(),o=TG[k],
 /* ---------- wheels ---------- */
 let wheelData={};
 function drawWheels(st){const sp=sw(),flat=$('flat').checked,jst=$('jst').checked;
- if(!$('wheels').children.length)$('wheels').innerHTML=KEYS.map(k=>`<div class="wh"><div class="nm" style="color:${TG[k].c}">${TGN[k]}</div><div class="cv"><canvas id="wh${k}" data-k="${k}"></canvas></div><div class="now" id="now${k}"></div></div>`).join('');
+ const WK=KEYS.filter(k=>S.show[k]),vb=VB();if($('wheels').dataset.k!==WK.join())$('wheels').innerHTML=WK.map(k=>`<div class="wh"><div class="nm" style="color:${TG[k].c}">${TGN[k]}</div><div class="cv"><canvas id="wh${k}" data-k="${k}"></canvas></div><div class="now" id="now${k}"></div></div>`).join('');$('wheels').dataset.k=WK.join();
  const now=new Date(),nowU=now.getUTCHours()+now.getUTCMinutes()/60;
  $('whInfo').textContent=`${S.pwr} W ${S.mode} · SFI ${Math.round(sp.sfi)} K ${sp.K} A ${sp.A}`;
- for(const k of KEYS){const o=TG[k],data=[];const gcache={};
+ for(const k of WK){const o=TG[k],data=[];const gcache={};
   const gf=f=>(az,th)=>{const key=f+'|'+th.toFixed(2);if(gcache[key]==null)gcache[key]=gainAt(st,S.pol,f,az,th,flat);return gcache[key];};
-  for(let b=0;b<BANDS.length;b++){const row=[];for(let h=0;h<24;h++)row.push(pathCalc(st,o,BANDS[b][1],h+0.5,sp,gf(BANDS[b][1])));data.push(row);}
+  for(const bi of vb){const row=[];for(let h=0;h<24;h++)row.push(pathCalc(st,o,BANDS[bi][1],h+0.5,sp,gf(BANDS[bi][1])));data.push(row);}
   wheelData[k]=data;
-  const [x,W,H]=cvSetup('wh'+k);const cx=W/2,cy=H/2,R=Math.min(W,H)/2-16,r0=R*0.22,rw=(R-r0)/BANDS.length;
+  const [x,W,H]=cvSetup('wh'+k);const cx=W/2,cy=H/2,R=Math.min(W,H)/2-16,r0=R*0.22,rw=(R-r0)/vb.length;
   x.fillStyle='#e7eae6';x.beginPath();x.arc(cx,cy,R,0,7);x.arc(cx,cy,r0,0,7,true);x.fill('evenodd');
-  for(let b=0;b<BANDS.length;b++)for(let h=0;h<24;h++){const v=data[b][h].rel,c=ramp(v);const a0=(h*15-90)*D2R,a1=((h+1)*15-90)*D2R;
+  for(let b=0;b<vb.length;b++)for(let h=0;h<24;h++){const v=data[b][h].rel,c=ramp(v);const a0=(h*15-90)*D2R,a1=((h+1)*15-90)*D2R;
    x.beginPath();x.arc(cx,cy,r0+(b+1)*rw,a0,a1);x.arc(cx,cy,r0+b*rw,a1,a0,true);x.closePath();if(v>0.02){x.fillStyle=`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${Math.max(.3,c[3])})`;x.fill();}x.strokeStyle='#ffffff';x.lineWidth=.5;x.stroke();}
-  const b=S.band;x.strokeStyle='#14202b';x.lineWidth=1.4;x.beginPath();x.arc(cx,cy,r0+(b+1)*rw,0,7);x.stroke();x.beginPath();x.arc(cx,cy,r0+b*rw,0,7);x.stroke();
+  const b=vb.indexOf(S.band);if(b>=0){x.strokeStyle='#14202b';x.lineWidth=1.4;x.beginPath();x.arc(cx,cy,r0+(b+1)*rw,0,7);x.stroke();x.beginPath();x.arc(cx,cy,r0+b*rw,0,7);x.stroke();}
   const an=(nowU*15-90)*D2R;x.strokeStyle='#0f2a3d';x.lineWidth=2.5;x.beginPath();x.moveTo(cx+Math.cos(an)*r0,cy+Math.sin(an)*r0);x.lineTo(cx+Math.cos(an)*(R+4),cy+Math.sin(an)*(R+4));x.stroke();
+  {const tick=(h,col,dash)=>{const a=(h*15-90)*D2R;x.strokeStyle=col;x.lineWidth=1.8;x.setLineDash(dash);x.beginPath();x.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);x.lineTo(cx+Math.cos(a)*(R+5),cy+Math.sin(a)*(R+5));x.stroke();x.setLineDash([]);};
+   const a1=sunRS(st.lat,st.lon),a2=sunRS(o.ref[0],o.ref[1]);if(a2)a2.forEach(h=>tick(h,o.c,[3,2]));if(a1)a1.forEach(h=>tick(h,'#f59e0b',[]));}
   x.fillStyle='#5b6873';x.font='10px sans-serif';x.textAlign='center';
   for(let h=0;h<24;h+=3){const a=(h*15-90)*D2R;const lab=jst?String((h+9)%24).padStart(2,'0'):String(h).padStart(2,'0');x.fillText(lab,cx+Math.cos(a)*(R+9),cy+Math.sin(a)*(R+9)+3);}
   x.font='9px sans-serif';x.fillText(jst?'JST':'UTC',cx,cy+3);x.textAlign='left';
-  const hn=Math.floor(nowU),open=data.map((r,i)=>[BANDS[i][0],r[hn].rel]).filter(v=>v[1]>=0.5).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const hn=Math.floor(nowU),open=data.map((r,i)=>[BANDS[vb[i]][0],r[hn].rel]).filter(v=>v[1]>=0.5).sort((a,b)=>b[1]-a[1]).slice(0,4);
   $('now'+k).textContent=t('nowOpen')+(open.length?open.map(v=>`${v[0]} ${Math.round(v[1]*100)}%`).join(' · '):t('none'));}}
 const tip=$('tip');
 function whTip(e){const c=e.target.closest('canvas');if(!c){tip.style.display='none';return;}const k=c.dataset.k,r=c.getBoundingClientRect();
- const W=r.width,H=r.height,cx=W/2,cy=H/2,R=Math.min(W,H)/2-16,r0=R*0.22,rw=(R-r0)/BANDS.length;const dx=e.clientX-r.left-cx,dy=e.clientY-r.top-cy,d=Math.hypot(dx,dy);
- if(d<r0||d>R||!wheelData[k]){tip.style.display='none';return;}const b=Math.floor((d-r0)/rw),h=Math.floor(((Math.atan2(dy,dx)/D2R+90+360)%360)/15);const v=wheelData[k][b][h];
- tip.textContent=`${TGN[k]} · ${BANDS[b][0]} · ${String(h).padStart(2,'0')}:00 UTC / ${String((h+9)%24).padStart(2,'0')}:00 JST\n${t('tipRel')} ${Math.round(v.rel*100)}%  ${t('tipSnr')} ${v.snr.toFixed(0)} dB-Hz (req ${REQ[S.mode]})\n${t('tipMuf')} ${v.muf.toFixed(1)} MHz  ${t('tipHop')} ${v.n}F  ${t('tipAng')} ${v.th.toFixed(1)}°\n${t('tipG')} ${v.Gt.toFixed(1)} dBi${v.laur>0.1?`  ${t('tipK')} −${v.laur.toFixed(1)} dB`:''}`;
+ const W=r.width,H=r.height,cx=W/2,cy=H/2,R=Math.min(W,H)/2-16,r0=R*0.22,vb=VB(),rw=(R-r0)/vb.length;const dx=e.clientX-r.left-cx,dy=e.clientY-r.top-cy,d=Math.hypot(dx,dy);
+ if(d<r0||d>R||!wheelData[k]){tip.style.display='none';return;}const b=Math.floor((d-r0)/rw),h=Math.floor(((Math.atan2(dy,dx)/D2R+90+360)%360)/15);const v=wheelData[k][b][h];if(!v){tip.style.display='none';return;}
+ tip.textContent=`${TGN[k]} · ${BANDS[vb[b]][0]} · ${String(h).padStart(2,'0')}:00 UTC / ${String((h+9)%24).padStart(2,'0')}:00 JST\n${t('tipRel')} ${Math.round(v.rel*100)}%  ${t('tipSnr')} ${v.snr.toFixed(0)} dB-Hz (req ${REQ[S.mode]})\n${t('tipMuf')} ${v.muf.toFixed(1)} MHz  ${t('tipHop')} ${v.n}F  ${t('tipAng')} ${v.th.toFixed(1)}°\n${t('tipG')} ${v.Gt.toFixed(1)} dBi${v.laur>0.1?`  ${t('tipK')} −${v.laur.toFixed(1)} dB`:''}`;
  tip.style.display='block';tip.style.left=Math.max(4,Math.min(window.innerWidth-250,e.clientX+12))+'px';tip.style.top=(e.clientY+12)+'px';}
 $('wheels').addEventListener('mousemove',whTip);$('wheels').addEventListener('click',whTip);document.addEventListener('scroll',()=>tip.style.display='none',{passive:true});
 $('wheels').addEventListener('mouseleave',()=>tip.style.display='none');
 let rsz=null;window.addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(showPoint,200);});
 setInterval(()=>{if(G&&sel)drawWheels(siteObj());},5*60*1000);
 
-applyLang();loadDEM();fetchSW();
+setGround();setBox(CENTER[0],CENTER[1]);applyLang();loadDEM();fetchSW();
 }
 </script>
 </body></html>
