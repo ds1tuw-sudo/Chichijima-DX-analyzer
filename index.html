@@ -197,18 +197,21 @@ function fresnel(pol,psi,er,sig,lam){
 function elemGain(t,pol){return pol==='H'?2.15:2.15+20*Math.log10(Math.max(1e-3,Math.cos(Math.PI/2*Math.sin(t))/Math.cos(t)));}
 function afDb(gr,gi,w,He,t,lam){const dl=4*Math.PI*He*Math.sin(t)/lam,c=Math.cos(dl),s=Math.sin(dl);const re=1+w*(gr*c+gi*s),im=w*(gi*c-gr*s);return 20*Math.log10(Math.max(1e-3,Math.hypot(re,im)));}
 function radialLoss(ds,lam){const r=Math.max(0,ds-10)/lam;if(r<0.25)return 0.3;if(r<1)return 0.3+(r-0.25)/0.75*1.7;return 2.0;}
-function refGain(th,f,pol,h){const lam=300/f,t=th*D2R;const He=Math.max(0.3,h)+(pol==='V'?lam*0.125:0);const g=fresnel(pol,th,13,0.005,lam);return elemGain(t,pol)+afDb(g[0],g[1],0.7,He,t,lam)-(pol==='V'?2.0:0);}
-function siteGain(Hh,Ss,A,th,f,pol,hz,ds){
- const lam=300/f,t=th*D2R,tn=Math.tan(t);
- let hit=-1;for(let k=0;k<NS;k++){if(A-STEPS[k]*tn<=Hh[k]){hit=k;break;}}
- let He,sea,sl=0;
- if(hit<0){He=A;sea=1;}else{He=Math.max(0.3,A-Hh[hit]);sea=Ss[hit];
-  if(!sea){const k0=Math.max(0,hit-1),k1=Math.min(NS-1,hit+1);sl=Math.atan((Hh[k1]-Hh[k0])/(STEPS[k1]-STEPS[k0]))/D2R;}}
- if(pol==='V')He+=lam*0.125;
- const psi=Math.min(89,Math.max(0.3,th+sl));
+function refGain(th,f,pol,h){const lam=300/f,t=th*D2R;const He=Math.max(0.3,h)+(pol==='V'?lam*0.125:0);const g=fresnel(pol,th,13,0.005,lam);return elemGain(t,pol)+afDb(g[0],g[1],1,He,t,lam)-(pol==='V'?2.0:0);}
+var SUFM=new Float32Array(NS),IDS=Float32Array.from(STEPS,(d,k)=>1/(d-(k?STEPS[k-1]:0)));
+function siteGain(Hh,Ss,A,th,f,pol,hz,ds,o){
+ const lam=300/f,t=th*D2R,tt=Math.tan(t),hb=(o&&o.hb!=null)?o.hb:A-10;
+ const Ae=pol==='V'?A+((o&&o.heff!=null)?o.heff:lam*0.125):A;
+ let m=-1e9;for(let j=NS-1;j>=0;j--){const v=Hh[j]-STEPS[j]*tt;if(v>m)m=v;SUFM[j]=m;}
+ let psi=th,Dp=Ae,sea=(o&&o.ns)?0:1;
+ for(let k=0;k<NS;k++){const d0=k?STEPS[k-1]:0,h0=k?Hh[k-1]:hb,ts=(Hh[k]-h0)*IDS[k];if(tt-ts<=1e-4*(1+tt*ts)||ts>=1||ts<=-1)continue;
+  const t2=2*ts/(1-ts*ts),q=1+tt*t2;if(q<=0)continue;const td=(tt-t2)/q,den=td+ts;if(den<=0)continue;
+  const d=(Ae-h0+d0*ts)/den;if(d<d0||d>STEPS[k])continue;
+  if(Ae-d*td-d*tt<=SUFM[k]-1e-6)continue;
+  let clr=true;for(let j=0;j<k-1;j++)if(Ae-STEPS[j]*td<=Hh[j]){clr=false;break;}if(!clr)continue;
+  const s=Math.atan(ts);psi=(t-s)/D2R;Dp=(Ae-(h0-d0*ts))*Math.cos(s);sea=Ss[k];break;}
  const g=sea?fresnel(pol,psi,80,5,lam):fresnel(pol,psi,13,0.005,lam);
- const w=(sea?0.95:0.7)/(1+Math.pow(2*sl/(th+3),2));
- let G=elemGain(t,pol)+afDb(g[0],g[1],w,He,t,lam);
+ let G=elemGain(t,pol)+afDb(g[0],g[1],1,Dp*Math.sin(psi*D2R)/Math.sin(t),t,lam);
  if(th<hz)G-=Math.min(30,6+10*(hz-th));
  if(pol==='V')G-=radialLoss(ds,lam);
  return G;
@@ -218,7 +221,7 @@ function cellAdv(G,ix,iy,job,Hh,Ss){
  let tot=0;
  for(const g of job.groups){let s=0,ws=0;
   for(const a of g.az){getProf(G,ix,iy,a.az,Hh,Ss);const hz=horizonDeg(Hh,A);
-   for(let j=0;j<g.angles.length;j++){let d=siteGain(Hh,Ss,A,g.angles[j],job.f,job.pol,hz,ds)-g.ref[j];if(d<-20)d=-20;if(d>12)d=12;s+=d*a.w;ws+=a.w;}}
+   for(let j=0;j<g.angles.length;j++){let d=siteGain(Hh,Ss,A,g.angles[j],job.f,job.pol,hz,ds,{hb:h0})-g.ref[j];if(d<-20)d=-20;if(d>12)d=12;s+=d*a.w;ws+=a.w;}}
   tot+=s/ws;}
  return tot/job.groups.length;
 }
@@ -586,7 +589,7 @@ function pathCalc(site,o,f,utc,sp,gainFn){
 /* ---------- point detail ---------- */
 const HhB=new Float32Array(NS),SsB=new Uint8Array(NS);
 function siteObj(){const [lat,lon]=g2ll(sel.x,sel.y);const i=sel.y*G.W+sel.x;const sea=!!G.sea[i];const h0=sea?0:G.elev[i];return {lat,lon,i,sea,h0,ds:G.dsea[i]};}
-function gainAt(st,pol,f,az,th,flat){const h=pol==='H'?S.hant:S.base;if(flat)return refGain(th,f,pol,h);const A=st.h0+h;getProf(G,sel.x,sel.y,az,HhB,SsB);return siteGain(HhB,SsB,A,th,f,pol,horizonDeg(HhB,A),st.ds);}
+function gainAt(st,pol,f,az,th,flat){const h=pol==='H'?S.hant:S.base;if(flat)return refGain(th,f,pol,h);const A=st.h0+h;getProf(G,sel.x,sel.y,az,HhB,SsB);return siteGain(HhB,SsB,A,th,f,pol,horizonDeg(HhB,A),st.ds,{hb:st.h0});}
 function showPoint(){if(!G||!sel)return;const st=siteObj(),f=curF();$('myDel').hidden=!(sel.poi&&sel.poi.my);
  const nm=esc(sel.poi?(sel.poi.my?'★ '+sel.poi[0]:(LG!=='en'?sel.poi[0]+' · '+sel.poi[1]:sel.poi[1]+' · '+sel.poi[0])):t('sel'));
  $('ptInfo').innerHTML=`<b>${nm}</b>${st.lat.toFixed(5)}°N ${st.lon.toFixed(5)}°E · ${t('grid')} ${grid6(st.lat,st.lon)}<br>${t('elev')} ${st.sea?'0 m ('+t('seaW')+')':Math.round(st.h0)+' m'} · ${t('dsea')} ${st.sea?0:Math.round(st.ds)} m`;

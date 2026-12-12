@@ -13,7 +13,7 @@ A free, open-source tool for amateur radio operators planning to operate from Ch
 
 ## How to use
 
-1. Open `https://ds1tuw-sudo.github.io/Chichijima-DX-analyzer/` in a current browser (Chrome, Edge, Safari, Firefox). No installation and no account are needed. An internet connection is required, because maps and elevation data come from GSI's servers.
+1. Open `Chichijima DX analyzer.html` in a current browser (Chrome, Edge, Safari, Firefox). No installation and no account are needed. An internet connection is required, because maps and elevation data come from GSI's servers.
 2. Pick band, antenna, target, power and mode at the top. The default is 50 W CW.
 3. Tap the map or choose a point from the list. Save your own candidate sites with "Save this point" (stored only in your browser).
 
@@ -48,7 +48,7 @@ This is not legal advice. Check GSI's current rules if you change how the data i
 
 ## Model limits
 
-- Terrain: a two-ray model (direct plus ground reflection) using seawater or average-ground Fresnel coefficients at the reflection point, with a simple knife-edge loss for blocked directions. Use it to screen sites, not as a replacement for HFTA or NEC.
+- Terrain: a two-ray model (direct plus ground reflection). The reflection point is found by the image method on sloped terrain facets, with full seawater or ground Fresnel coefficients (fix suggested by Dominique, F6EPY, in December 2026). Blocked directions get a simple penalty below the horizon. Checked against a JavaScript port of the openHFTA engine on 16 synthetic profiles: on 20 m the median RMS difference in terrain gain fell from 5.4 dB to 3.2 dB, and on uniform slopes and hilltops to 0.6–2 dB. Hills and ridges in front of the antenna, and cliffs some way off, still differ by 5–10 dB, because HFTA also follows diffracted and multiply reflected rays. Use it to screen sites, not as a replacement for HFTA or NEC.
 - Propagation: a simplified model inspired by VOACAP: foF2 by hour and season, D-layer absorption, auroral absorption that grows with K, ITU-R P.372 noise. Long path assumes chordal hops in mid-path. Sporadic-E and atmospheric noise are not modelled. Confirm operating plans with VOACAP itself.
 - Point positions follow GSI annotations. Peaks are snapped to the nearby DEM maximum, and beaches and capes to the nearest land cell.
 
