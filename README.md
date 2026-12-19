@@ -1,9 +1,28 @@
+**DXplus** adds EU/NA/VK-ZL, regional weights, weakest-region site ranking, setup sensitivity, optional ridge diffraction and reflection area models, and NEC export and comparison. The NEC folder is optional for web deployment. See [the guide](DXplus.ko.md).
+
 # Chichijima DX Site Analyzer
+
+## DX and local terrain
+
+The profile buttons cover 500 m, 2 km, 10 km and 20 km. Fine source data are sampled at 5 or 10 m within the first 500 m where available. The site grid stays unchanged. DX uses EU, NA, VK/ZL, SA and AF equally. JA remains selectable separately. Re-export offline maps to include the new model and local elevations.
+
+The dipole model normalizes the free-space radiated power across apex angles. It evaluates complex incident and direct fields separately before summing each polarization. Predictions have not been calibrated against measured site gain. See the [model review in Korean](DX-model-review.ko.md).
+
+## Field edition
+
+- On phones, choose Filters above the map. Swipe up or tap the summary to open all tabs. Swipe down to collapse. On desktops the map stays beside the analysis tabs. The overview uses two columns from 1200 px.
+- Add up to five sites. Scores are recomputed with the same antenna, targets, elevation window and weights. Delta is relative to the best valid site. The horizon column uses the highest horizon among the representative bearings. All compared sites must be in the current calculation area.
+- Setup scans symmetric inverted Vs on level ground. Mast heights advance from the minimum in 0.5 m steps. Apex angles run from the minimum to 179° and axes from 0° to 179°, both in 1° steps. For a flat dipole use the axis-only tool.
+- With height H, arm L and apex A, each straight extension needs H / cos(A/2) − L and the full span is 2H tan(A/2). Reserve rope for knots. Applying the result fixes the physical arm and rope lengths. Clear the arm to resume automatic sizing. The gain model assumes resonance on each band.
+- 3D view uses the main band. Set a fixed wire bearing for an installed dipole. A blank bearing assumes broadside in each direction. The upper surface shows model gain in dBi. Its size does not indicate reach. Vertical exaggeration only affects the terrain display.
+- Load terrain online before saving an offline HTML file. It includes merged elevations, site coordinates, analysis settings and a space weather snapshot. Open the file in a browser and test in airplane mode before travel. Only the saved area is available. Backgrounds use hillshade. No street or aerial tiles are downloaded for offline use.
 
 A free, open-source tool for amateur radio operators planning to operate from Chichijima (Ogasawara Islands, JD1). It shows how the local terrain helps or hurts each DX direction, and adds that terrain effect to a VOACAP-style propagation wheel.
 
-- Targets: EU, EU long path, NA, NA long path, the Caribbean, JA, VK/ZL, SA, AF, the six-region average, the EU/NA/Caribbean average, and all directions
-- Seven heatmaps:
+- Targets: EU, EU long path, NA, NA long path, JA, VK/ZL, SA, AF, the five-region DX average (EU, NA, VK/ZL, SA, AF), the EU/NA average, and all directions
+- Nine heatmaps
+  - **Multi-band low-angle gain** combines the selected bands using a weighted mean in dBi.
+  - **Low-angle absolute gain (dBi)** by default averages the 3°, 4° and 5° dBi values at each target’s center bearing. Combined targets average their regions equally. The 360° option samples every 10°. Blue is negative, white is zero and red is positive. Automatic limits use each sign’s 99th percentile magnitude rounded up (minimum 2). Disable auto for fixed ±12 dBi. The table still averages each sector and its configured angle range.
   - terrain gain versus flat ground
   - vertical versus horizontal (blue = vertical better, red = horizontal better); fixed ±8 dB scale shared with direction A/B
   - horizon angle: how high the terrain blocks the target sector
@@ -14,7 +33,7 @@ A free, open-source tool for amateur radio operators planning to operate from Ch
 - Up to five suggested points are numbered and listed after refining promising areas on the native 20 m analysis grid. When the two highest terrain-gain or seawater-effect scores differ by less than 1 dB, the app labels the result as a close comparison.
 - Antennas: ground-mounted 1/4λ vertical, elevated 1/4λ ground plane, inverted-L (vertical and horizontal lengths set by you), horizontal dipole, inverted-V dipole, 2–5 element Yagi or a custom gain
 - Dipole wire-axis bearings are measured from true north. 0° is north–south and 90° is east–west. Leave the axis blank to evaluate either dipole broadside toward each target. For an inverted-V, set the feed-point height and included apex angle (90–180°). At 180°, the model is equivalent to a horizontal dipole on the same axis. The same geometry applies to the map, the A/B comparison and the propagation wheel.
-- At the selected point: skyline, takeoff profile (2, 10 or 16 km) with angle labels and horizon-obstacle distance, elevation pattern, absolute and relative gain table (dBi and Δ), and direction wedges on the map scaled by absolute gain (dBi) or by the change versus flat ground (dB). The table gives center-bearing and maximum sector horizon angles at the selected antenna height. The site summary includes center-bearing gain at 3–5° and the lower tenth percentile of sector terrain gain. Tap a row to switch targets, or hover over a map wedge (tap on touchscreens) to inspect its elevation pattern.
+- At the selected point: skyline, takeoff profile (500 m, 2, 10 or 20 km) with angle labels and horizon-obstacle distance, elevation pattern, absolute and relative gain table (dBi and Δ), and direction wedges on the map scaled by absolute gain (dBi) or by the change versus flat ground (dB). The table gives center-bearing and maximum sector horizon angles at the selected antenna height. The site summary includes center-bearing gain at 3–5° and the lower tenth percentile of sector terrain gain. Tap a row to switch targets, or hover over a map wedge (tap on touchscreens) to inspect its elevation pattern.
 - Pin a point as A and compare every direction with the point you select next
 - Save the map, the selected point and the gain table as one PNG image
 - Propagation wheels for every target, with sunrise and sunset ticks for your site and the far end (grey line), 24 hours × 160 m to 6 m, using SFI, K and A (live from NOAA SWPC when reachable), with power and mode set in the wheel section
@@ -94,3 +113,11 @@ Issues and pull requests are welcome. Ideas: other islands, a proper VOACAP back
 
 - **지도 데이터를 내장하지 않습니다:** 지도·항공사진·표고는 일본 국토지리원 서버에서 제공되며, DEM10B 결측은 AWS Terrain Tiles로 보완합니다. 두 자료 모두 파일에 포함하지 않습니다.
 - **출처 표기:** 화면의 "出典：地理院タイル" 표기를 지우지 말아 주세요.
+
+## Field planning
+
+- Select either low-angle heatmap. Use presets or enter a range within 0–85°. Both endpoints are included, with up to 11 equally spaced samples. Multi-band defaults to equal weights on 20/17/15/12/10 m. Zero skips a band. This is a planning score averaged in dBi. The table and layout use the main band.
+- Choose a dipole or inverted V and select land. Search wire bearings 0–179° in 1° steps for the highest mean gain. Apply the result to recalculate the map. The bearing runs along the wire. For directional comparisons enter a fixed axis.
+- Blank arm length uses 75 / MHz metres. Length overrides only affect geometry. The footprint assumes level terrain and both ropes fully extended. Provide supports where the wire changes direction. For a straight continuation of an inverted V use the inline rope length per side, allowing extra for knots. Positions refer to the centre of the selected terrain cell. Verify all distances on site. Use ⤢ to exit.
+- Once terrain has loaded, open map display settings to import an Esri ASCII Grid (.asc) with WGS84 longitude/latitude in degrees, square cells and heights in metres. Reproject other inputs first. Maximum 50 MB and 6 million values. Cell centres sample the source on a 20 m grid. NoData and uncovered cells retain the base elevation. The heatmap may use wider spacing. An import replaces the previous overlay, stays in this tab and can be cleared.
+- Optional GSI 5 m lookup tries DEM5A, DEM5B and DEM5C in order on a 3 × 3 tile area at zoom 15. Coverage is partial or unavailable in some areas. The near profile also samples the original grid. [GSI tile catalogue](https://maps.gsi.go.jp/development/ichiran.html)
